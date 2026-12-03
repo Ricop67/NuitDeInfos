@@ -2,7 +2,7 @@
 
 > Un jeu d'apprentissage bilingue (FR/EN) qui enseigne l'accessibilité web (WCAG 2.2) via des mécaniques de casino détournées pédagogiquement. Pour étudiants info et devs juniors. **Projet Nuit de l'Info 2026 — défi CGI « All in sur l'expérience utilisateur ».**
 
-**Démo** : *lien Vercel à ajouter après deploy*
+**Démo** : https://a11y-club.vercel.app
 **Repo** : *lien GitHub à ajouter*
 
 ---

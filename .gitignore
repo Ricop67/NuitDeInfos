@@ -47,3 +47,6 @@ next-env.d.ts
 .impeccable/questions/
 .impeccable/hook.cache.json
 .impeccable/config.local.json
+
+.vercel
+vercel-deploy*.log

@@ -7,11 +7,11 @@ import { WalletChip } from "./WalletChip";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/salon", label: "SALON", code: "T·00" },
+  { href: "/salon", label: "JOUER", code: "T·00" },
+  { href: "/leaderboard", label: "LEADERBOARD", code: "LB" },
   { href: "/roue", label: "ROUE", code: "T·01" },
   { href: "/cartes", label: "CARTES", code: "T·02" },
   { href: "/bluff", label: "BLUFF", code: "T·03" },
-  { href: "/wallet", label: "WALLET", code: "T·04" },
 ];
 
 export function AppHeader() {
@@ -49,7 +49,7 @@ export function AppHeader() {
                     ? "text-zone-0"
                     : "text-zone-7 hover:text-zone-10",
                 )}
-                style={active ? { background: "var(--accent-magenta)" } : undefined}
+                style={active ? { background: "var(--pink)", color: "var(--zone-10)" } : undefined}
               >
                 <span aria-hidden className="text-zone-6 mr-1.5 font-normal">
                   {n.code}
