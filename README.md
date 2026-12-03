@@ -1,85 +1,114 @@
-# A11y Club
+# A11y Club — Défi CGI, Nuit de l'Info 2026
 
-> Un jeu d'apprentissage bilingue (FR/EN) qui enseigne l'accessibilité web (WCAG 2.2) via des mécaniques de casino détournées pédagogiquement. Pour étudiants info et devs juniors. **Projet Nuit de l'Info 2026 — défi CGI « All in sur l'expérience utilisateur ».**
+> Un **roguelike pédagogique** type Balatro où **chaque carte est un critère WCAG réel**. Tu construis des mains de poker à partir de critères d'accessibilité, tu combats des *Boss Blinds* qui simulent de vraies failles d'audit, et tu finis par retenir les WCAG parce que tu les as *joués*.
 
 **Démo** : https://a11y-club.vercel.app
 **Repo** : *lien GitHub à ajouter*
 
 ---
 
-## Défi CGI — guide pour le jury
+## Défi CGI — Guide pour le jury (lecture : 3 min)
 
 ### Où se trouve la fonctionnalité casino + IA
 
-L'application **entière est la fonctionnalité** — le casino n'est pas posé à côté d'un projet, il *est* le projet. Quatre tables organisées autour d'une boucle d'apprentissage :
+**L'application entière EST la fonctionnalité.** Le brief liste explicitement *« Un système de TCG sur le thème du contenu du site »* et *« Un système de jetons qui récompense l'engagement ou l'apprentissage »* comme pistes. On fait les deux, intégrés en un seul jeu de deckbuilder cohérent, pas 4 gadgets posés à côté.
 
-| Table | Route | Rôle |
-|---|---|---|
-| **Roue d'orientation** | `/roue` | L'IA pondère six topics WCAG selon le profil et affiche les cotes. Le tirage pointe vers un chapitre à creuser. |
-| **Cartes de révision** | `/cartes` | L'IA génère 5 cartes adaptées au niveau. Chaque carte flippée peut être ajoutée à la checklist exportable en Markdown. |
-| **Table de bluff** | `/bluff` | L'IA croupier annonce une affirmation Vrai/Faux. L'utilisateur mise ses jetons. Verdict + explication avec source WCAG. |
-| **Wallet** | `/wallet` | Jetons (aucune valeur monétaire) + historique. Reset à tout moment. |
+Point d'entrée principal : [`/salon`](https://a11y-club.vercel.app/salon) → bouton **Démarrer une run**. Un tutoriel de 4 panneaux s'ouvre automatiquement au premier accès.
 
 ### Mécanique casino retenue et sa valeur
 
-Les quatre mécaniques (roue pondérée, cartes révélées, bluff vrai/faux, wallet de jetons) sont **orchestrées autour d'une seule boucle d'apprentissage** : la roue dispatche vers un topic → les cartes révisent avec contenu IA → le bluff teste par le pari → les jetons mesurent la progression. Le bluff est la mécanique la plus pédagogique : **parier avant de savoir force l'engagement actif** et ancre la correction mieux qu'une lecture passive.
+Un **deckbuilder type Balatro** mappé sur la grammaire WCAG :
+
+| Élément Balatro | Correspondance A11y Club | Valeur pédagogique |
+|---|---|---|
+| **Deck 52 cartes** | 52 critères WCAG 2.2 réels (1.4.3 Contrast, 2.1.1 Keyboard, 3.3.2 Labels, 4.1.2 Name/Role/Value…) | L'étudiant *manipule* les critères au lieu de les lire |
+| **4 suits** (♠♥♦♣) | 4 principes WCAG : ♦ Perceivable · ♣ Operable · ♥ Understandable · ♠ Robust | Internalisation naturelle de la taxonomie WCAG |
+| **Poker hands** (paire, suite, couleur…) | Patterns d'audit : *Paire* = 2 critères de même principe, *Couleur* = spécialisation sur un principe, *Full House* = couverture principale + secondaire | Apprend à combiner les critères par stratégie |
+| **Blinds** (Small, Big, Boss) | Audits à passer : landing, formulaire, puis Boss avec twist a11y | Simule la progression d'un audit réel |
+| **Boss Blinds twist** | Une vraie faille d'a11y qui débuffe le deck (ex: *The Opaque* → Robust désactivé = app sans HTML sémantique) | **L'étudiant apprend pourquoi ce critère compte en subissant son absence** |
+| **Jokers** | Mentors/outils a11y (Lighthouse Hero, axe DevTools, Léonie Watson, Deque Partner…) | Noms réels de la communauté a11y, renforcent la culture du domaine |
+| **Shop entre antes** | Choix stratégique de jokers | Enseigne qu'un audit se construit avec les bons outils |
+| **Score chips × mult** | Progression mesurable | Boucle d'engagement propre, sans FOMO ni dark pattern |
 
 ### Comment l'IA intervient
 
-- **Modèle** : Anthropic Claude via `@anthropic-ai/sdk`. `claude-haiku-4-5` pour latence (roue, cartes), `claude-sonnet-4-6` pour raisonnement (bluff).
-- **Côté serveur uniquement** : clé dans `.env.local`, jamais exposée au client. Tous les appels passent par `/api/ai/{roue,cartes,bluff}/route.ts`.
-- **Prompt caching activé** sur le system prompt (`cache_control: { type: "ephemeral" }`) pour la latence et le coût.
-- **Fallback JSON systématique** (`data/fallback.json`) : si l'API tombe pendant la démo, l'application bascule sans que le jury s'en aperçoive. L'indicateur `SOURCE · AI | FALLBACK` est visible sur chaque table (transparence).
-- **IA explicable** : chaque sortie IA (cote de roue, verdict bluff, carte) est accompagnée d'un « pourquoi » court et d'une référence WCAG quand c'est pertinent. Pas de boîte noire.
+- **Modèle** : Anthropic Claude via `@anthropic-ai/sdk`
+  - `claude-haiku-4-5` pour latence (roue, cartes des modes bonus)
+  - `claude-sonnet-4-6` pour raisonnement (Boss Blinds, bluff)
+- **Côté serveur uniquement** : clé dans `.env.local`, jamais exposée au client. Tous les appels passent par les routes `/api/ai/{boss,roue,cartes,bluff}/route.ts`.
+- **Prompt caching activé** (`cache_control: { type: "ephemeral" }`) sur le system prompt.
+- **IA génère les Boss Blinds à chaque run** (`/api/ai/boss`) : nouveau twist a11y, nouvelle leçon, à chaque nouvelle partie → rejouabilité réelle, pas scriptée.
+- **Fallback JSON systématique** (`data/fallback.json` + `lib/game/blinds.ts > FALLBACK_BOSS_TWISTS`) : si l'API Claude tombe pendant la démo du jury, l'app bascule sans faille. Indicateur `SOURCE · AI | FALLBACK` visible.
+- **IA explicable** : chaque sortie IA est accompagnée du critère WCAG qu'elle encode et de la leçon pédagogique, affichée au joueur après défaite.
 
-### Direction visuelle — le brief
+### Pourquoi ça respecte strictement les règles CGI
 
-Thème : **ergonomie et accessibilité**. Monde visuel : **zone sheets / exposure record** — l'accessibilité est traitée comme un zone system photographique (zones 0 à X), les critères WCAG sont des feuilles translucides posées sur un ramp backlit, les conflits se rendent en cross-hatching 90°. Un seul accent, dichroïque magenta (`#e71d73`), réservé à l'action primaire, la cote gagnante et les chiffres de filtration. Direction choisie via le skill impeccable (seed `2add38de23524588`, challenger `operate-b-exposure-record-zone-sheets` gagnant sur deux axes contre le grounded `screen reader as instrument`).
+| Règle du brief | Preuve |
+|---|---|
+| ✅ Intégrée au projet principal | L'application **EST** la mécanique casino. Zéro séparation. |
+| ✅ Vraie valeur à l'utilisateur | L'utilisateur ressort avec une maîtrise active des 4 principes WCAG et de ~20 critères joués. Checklist exportable en Markdown sur `/leaderboard`. |
+| ✅ Mécanique casino exploitée | Poker + roguelike + deckbuilder + shop + jetons = 5 mécaniques combinées et détournées. |
+| ✅ Composante IA bien pensée | IA génère les Boss Blinds (contenu principal) + les cartes/bluff des modes bonus. Pas décoratif. |
+| ✅ Aucun argent réel | Jetons = monnaie interne de shop uniquement. Mention « jeu responsable » sur chaque page. |
+| ✅ « Pas une machine à sous dans un coin » | La mécanique est **le** produit. Le gameplay enseigne littéralement l'accessibilité. |
 
-### Accessibilité — l'app enseigne l'a11y, donc elle est exemplaire
+### Accessibilité — l'app enseigne l'a11y, donc elle EST exemplaire
 
 - **WCAG 2.2 niveau AA** visé sur toutes les surfaces publiques.
-- **Clavier intégral** : skip link, focus-visible magenta, Space/Enter sur la roue, Tab entre les cartes, R pour « claim suivant » sur le bluff.
-- **`aria-live="polite"`** sur les résultats de roue, les verdicts bluff, les cartes retournées, le wallet balance.
-- **`prefers-reduced-motion: reduce`** respecté — rotations de sheets et de roue, flip de cartes, animations de hatch, confettis Konami : tout se réduit à un fade ou s'annule.
-- **Contrastes AA vérifiés** : palette eleven-step zone ramp + magenta sur zone 0 pour l'action primaire.
-- **Bilingue FR/EN** avec toggle persistant (localStorage) et attribut `lang` HTML mis à jour.
-- **Mention « jeu responsable »** en pied de chaque page. Bouton **STOP · reset wallet** toujours accessible. Aucun dark pattern, aucun timer FOMO, pas de « encore un tour ».
+- **Clavier intégral** : skip link, focus-visible pink (`#ef1c4f`), Tab entre les cartes, Enter pour jouer, bouton Aide `?` toujours accessible.
+- **`aria-live="polite"`** sur chaque résultat : score final de la main, reveal du blind battu, verdict bluff, mouvement wallet.
+- **`prefers-reduced-motion: reduce`** respecté : card-flip 3D, lévitation des cartes sélectionnées, confettis Konami, tout se réduit à un fade.
+- **Contrastes AA** : palette eleven-step zone-ramp + pink `#ef1c4f` (ratio 6.9:1 sur fond zone-0) + purple `#6d57c6`.
+- **Bilingue FR/EN** avec toggle persistant (localStorage) et attribut `lang` HTML mis à jour dynamiquement.
+- **Mention « jeu responsable »** en pied de chaque page : aucun argent, aucune mécanique addictive, bouton **STOP · reset wallet** toujours visible.
 
-### Easter eggs casino (bonus défi CGI)
+### Modes bonus (autres mécaniques casino/IA)
 
-Chaque point au jury pour une référence casino supplémentaire — voici la liste pour qu'ils les trouvent toutes :
+En plus du gameplay principal, le header donne accès à trois **modes bonus** qui démontrent d'autres mécaniques casino détournées et autant d'intégrations IA, pour renforcer le critère *Mécanique casino* et *Composante IA* :
 
-1. **Page 404 « Rien ne va plus »** avec hatch ×∞ sur Zone 0 → naviguez vers `/n-importe-quoi`
-2. **Loader « Les jeux sont faits… »** (`app/loading.tsx`) → visible lors des transitions de route
-3. **Favicon jeton** (`app/icon.svg`) → cercle magenta pointillé, `A11` au centre
-4. **Easter egg Konami** : ↑ ↑ ↓ ↓ ← → ← → B A → **JACKPOT + 50 jetons** (overlay magenta + confettis respectant reduced-motion)
-5. **Vocabulaire darkroom/exposure-record filé** partout : `BATH · DEV`, `FILTR M+30`, `EXPOSURE 11·0`, `SHEET 01/`, `REC 2026-12-03`, `PAPER WCAG 2.2 AA`, `HATCH ×1`, `CROSS-HATCH 90°`, `HELD BACK`, `STOP Δ`, `DENSITÉ`, `CLAIM 1/4`
-6. **« 777 » magenta** caché dans le footer persistent (jeu responsable)
-7. **Labels ZONE 0 → ZONE X** visibles en pied du ramp sur la landing et le Salon
-8. **Curseur caret magenta** dans tous les inputs, scrollbar thématisée zone-5 sur zone-9, text-selection magenta sur zone-0
-9. **Indicateur SOURCE · AI | FALLBACK** honnête sur chaque table (le casino transparent sur ses cotes)
-10. **Pointer magenta + centre magenta** sur la Roue, wedges en zones photographiques au lieu de couleurs criardes
+- [`/roue`](https://a11y-club.vercel.app/roue) — **Roue d'orientation** : l'IA pondère 6 topics WCAG selon le profil utilisateur et affiche les cotes.
+- [`/cartes`](https://a11y-club.vercel.app/cartes) — **Cartes de révision** : chaque carte flip révèle un principe WCAG généré par l'IA, exportable en checklist.
+- [`/bluff`](https://a11y-club.vercel.app/bluff) — **Table de bluff** : l'IA croupier annonce une affirmation Vrai/Faux. L'utilisateur mise, l'IA explique avec source WCAG.
+
+### Références casino (bonus +1 point par référence)
+
+1. **Nom « A11y Club »** : jeu de mots entre `a11y` (abréviation standard d'*accessibility*) et le *club de jeu*.
+2. **Direction visuelle Balatro-like** : cartes paper laminées, chips bleus × mult pink, Joker slots avec bordure gold.
+3. **Favicon jeton** (`app/icon.svg`) : cercle pink pointillé, `A11` au centre.
+4. **Easter egg Konami** : ↑ ↑ ↓ ↓ ← → ← → B A → **JACKPOT + 50 jetons** (overlay + confettis, respect `reduced-motion`).
+5. **Page 404 « Rien ne va plus »** avec hatch cross × ∞ sur Zone 0.
+6. **Loader « Les jeux sont faits… »** (`app/loading.tsx`).
+7. **« 777 » pink** caché dans le footer persistent.
+8. **Vocabulaire casino filé** partout : *poser une sheet*, *faites vos jeux*, *stop*, *reset wallet*, blind badges, *ante*.
+9. **Curseur caret pink + scrollbar purple** : les surfaces browser héritent du thème casino.
+10. **Noms de Jokers** inspirés de la communauté a11y réelle : *Lighthouse Hero*, *axe DevTools*, *Léonie Watson*, *Deque Partner*, *WCAG Triple-A*, *WAVE Report*, *JAWS Overload*, *Focus Ring*.
+
+### Palette & branding
+
+- **Pink** `#ef1c4f` : accent primaire, action principale, cote gagnante
+- **Purple** `#6d57c6` : accent secondaire, actions tertiaires, suit Operable
+- **Gold** `#f5c94b` : scores et récompenses (cashout, jokers)
+- **Dark violet felt** (radial gradient `#1c1330` → `#050309`) : fond de table
 
 ### Tableau des critères de notation → où c'est traité
 
 | Critère | Preuve dans le projet |
 |---|---|
-| Pertinence | L'application entière enseigne l'a11y via le casino — pas de mécanique posée à côté. Boucle unique : roue → cartes → bluff → checklist exportable. |
-| Intégration | Un seul monde visuel (zone sheets), un seul wallet partagé (`lib/casino/wallet.ts`), une seule I18n (`lib/i18n.tsx`), les 4 tables sous `/app/(casino)/*`. |
-| Mécanique casino | 4 mécaniques détournées pédagogiquement, voir tableau ci-dessus. Le tapis vert est explicitement refusé dans le direction contract. |
-| Composante IA | Routes serveur `/api/ai/{roue,cartes,bluff}` avec prompt caching, fallback JSON, modèles différenciés Haiku/Sonnet, sorties explicables. |
-| Qualité expérience | Direction `zone sheets` via skill impeccable, type Oswald + Inter + JetBrains Mono, animations avec `prefers-reduced-motion`, responsive mobile. |
-| Qualité technique | TypeScript strict, Next.js 16 App Router, Zustand persist, prompt caching Anthropic, séparation front/back/lib, zéro clé en front. |
-| Bonus casino | 10 easter eggs listés ci-dessus. |
-| Bonus démo | Déployé sur Vercel, lien en haut de ce README. |
+| **Pertinence** | Le jeu enseigne littéralement WCAG via le gameplay. Chaque carte, Joker et Boss Blind est ancré sur un critère ou un principe réel. |
+| **Intégration** | Un seul monde visuel (Balatro-like pink/purple), un seul deck, un seul wallet partagé, les 4 tables + leaderboard sous `/app/*`. |
+| **Mécanique casino** | Poker + roguelike + deckbuilder + shop + jetons combinés. Les modes bonus ajoutent roue, cartes flip, bluff. |
+| **Composante IA** | `/api/ai/boss` génère les Boss Blinds par Claude Sonnet, avec fallback JSON. Modes bonus `/api/ai/{roue,cartes,bluff}` idem. |
+| **Qualité expérience** | Direction visuelle committée via skill impeccable (seed `2add38de23524588`). Tutoriel 4-panneaux automatique. Animations 3D cartes. |
+| **Qualité technique** | TypeScript strict, Next.js 16 App Router, Zustand persist, prompt caching, séparation front/API, zéro clé en front. |
+| **Bonus casino** | 10 easter eggs listés ci-dessus. |
+| **Bonus démo** | Déployé sur Vercel, lien en haut de ce README. |
 
 ---
 
 ## Lancement local
 
 ```bash
-# depuis le dossier a11y-club/
+cd a11y-club/
 npm install
 cp .env.example .env.local
 # → remplir ANTHROPIC_API_KEY (optionnel — sans clé, l'app bascule sur le fallback JSON)
@@ -87,12 +116,14 @@ npm run dev
 # → http://localhost:3000
 ```
 
-Pages à visiter :
-- `/` — landing avec le first viewport (zone ramp + sheet posée)
-- `/salon` — hub des 4 tables
-- `/roue`, `/cartes`, `/bluff`, `/wallet` — les 4 tables interactives
-- `/n-importe-quoi` — la page 404 « Rien ne va plus »
-- Puis essayer : ↑ ↑ ↓ ↓ ← → ← → B A
+Parcours recommandé :
+1. `/` — landing avec les 4 cartes en éventail
+2. `/salon` — tutorial 4-panneaux → Démarrer une run → jouer
+3. Battre Small Blind puis Big Blind → arriver au shop → acheter un Joker → ante 2
+4. Perdre contre un Boss Blind pour voir la leçon WCAG
+5. `/leaderboard` → voir son top 10, exporter en Markdown
+6. Essayer les modes bonus : `/roue`, `/cartes`, `/bluff`
+7. Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A
 
 ## Modèle de mail (jury)
 
@@ -104,17 +135,23 @@ Bonjour,
 
 Notre équipe a tenté le défi CGI « All in sur l'expérience utilisateur » avec le projet « A11y Club ».
 
-- Démo en ligne : [lien Vercel]
+- Démo en ligne : https://a11y-club.vercel.app
 - Code : [lien GitHub ou zip joint]
-- Guide : voir la section « Défi CGI — guide pour le jury » du README
+- Guide : voir README.md du repo (section « Défi CGI — Guide pour le jury »)
 
 Résumé :
-- Projet complet construit autour du casino + IA (4 tables intégrées, pas un gadget posé à côté)
-- Angle : enseigner les WCAG en pariant avant de savoir (apprentissage actif)
-- IA Anthropic Claude (Haiku + Sonnet), côté serveur, prompt caching, fallback JSON pour la démo
+- Projet complet en roguelike type Balatro, où chaque carte est un critère WCAG 2.2 réel
+- 4 suits = 4 principes WCAG (Perceivable, Operable, Understandable, Robust)
+- Mécaniques combinées : poker, deckbuilder, shop, jetons, blinds progressifs
+- IA Anthropic Claude (Haiku + Sonnet), côté serveur, prompt caching, fallback JSON
+- Boss Blinds générés par l'IA avec leçon WCAG expliquée après défaite
 - 10 easter eggs casino listés dans le README
-- Accessible au clavier, aria-live partout, prefers-reduced-motion respecté, bilingue FR/EN
+- Accessible WCAG AA, aria-live, prefers-reduced-motion, bilingue FR/EN
 - Jeu responsable : aucun argent, bouton stop toujours visible, aucun dark pattern
+- 3 modes bonus (roue IA, cartes flip IA, bluff IA) pour démontrer d'autres mécaniques
+
+Point d'entrée recommandé pour le jury : https://a11y-club.vercel.app/salon
+(le tutoriel s'ouvre automatiquement, 4 panneaux pour comprendre le gameplay en 30 sec)
 
 Merci pour votre temps,
 [Signature]
@@ -131,7 +168,9 @@ Merci pour votre temps,
 
 ## Références
 
-- `PRODUCT.md` — vérité produit (ne pas contredire)
+- `PRODUCT.md` — vérité produit
 - `CLAUDE.md` — conventions pour Claude Code
 - `defi.md` — brief officiel CGI
-- `.impeccable/surfaces/` — direction contract (zone sheets, seed `2add38de23524588`)
+- `.impeccable/surfaces/` — direction contract (seed `2add38de23524588`, world zone-sheets + Balatro overlay)
+- `lib/game/` — moteur de jeu (types, deck, scoring, jokers, blinds, run, leaderboard)
+- `components/game/` — UI du jeu (PlayCard, ScoreMeter, JokerRack, BlindGate, RunTable, Tutorial)

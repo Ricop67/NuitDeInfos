@@ -6,6 +6,7 @@ import { PlayCard } from "./PlayCard";
 import { ScoreMeter } from "./ScoreMeter";
 import { JokerRack } from "./JokerRack";
 import { BlindBadge } from "./BlindGate";
+import { Tutorial, useTutorialAutoOpen } from "./Tutorial";
 import { useRun, MAX_PLAYS, MAX_DISCARDS } from "@/lib/game/run";
 import { evaluateHand, scoreHand } from "@/lib/game/scoring";
 import { effects } from "@/lib/game/jokers";
@@ -17,6 +18,7 @@ import { cn } from "@/lib/utils";
 export function RunTable() {
   const s = useRun();
   const record = useLeaderboard((l) => l.record);
+  const [tutoOpen, closeTuto, openTuto] = useTutorialAutoOpen();
 
   const blind = s.blinds[s.blindIndex];
   const previewScored = useMemo(
@@ -45,19 +47,25 @@ export function RunTable() {
 
   if (s.phase === "intro" || s.blinds.length === 0) {
     return (
-      <section className="grid gap-6 max-w-[56ch] mx-auto text-center py-16">
-        <h2 className="legend text-[clamp(2rem,5vw,3rem)] text-zone-10">Prêt à poser une sheet ?</h2>
-        <p className="text-zone-9 leading-relaxed">
-          Chaque run, vous auditez des écrans en construisant la meilleure stratégie WCAG.
-          Les cartes sont des critères, les hands poker sont des patterns d'audit.
-          Battez le Boss Blind pour passer à l'ante suivante.
-        </p>
-        <div>
-          <button type="button" className="chip-pink" onClick={() => s.startRun()}>
-            Démarrer une run <span aria-hidden>→</span>
-          </button>
-        </div>
-      </section>
+      <>
+        <section className="grid gap-6 max-w-[56ch] mx-auto text-center py-16">
+          <h2 className="legend text-[clamp(2rem,5vw,3rem)] text-zone-10">Prêt à poser une sheet ?</h2>
+          <p className="text-zone-9 leading-relaxed">
+            Chaque run, vous auditez des écrans en construisant la meilleure stratégie WCAG.
+            Les cartes sont des critères, les hands poker sont des patterns d'audit.
+            Battez le Boss Blind pour passer à l'ante suivante.
+          </p>
+          <div className="flex gap-3 justify-center flex-wrap">
+            <button type="button" className="chip-pink" onClick={() => s.startRun()}>
+              Démarrer une run <span aria-hidden>→</span>
+            </button>
+            <button type="button" className="chip-purple" onClick={openTuto}>
+              Comment jouer
+            </button>
+          </div>
+        </section>
+        <Tutorial open={tutoOpen} onClose={closeTuto} />
+      </>
     );
   }
 
@@ -67,6 +75,8 @@ export function RunTable() {
 
   return (
     <div className="grid gap-6 max-w-[1200px] mx-auto">
+      <Tutorial open={tutoOpen} onClose={closeTuto} />
+
       {/* HUD */}
       <div className="flex flex-wrap items-center justify-between gap-4 text-zone-10">
         <div className="flex items-center gap-3 flex-wrap">
@@ -89,6 +99,14 @@ export function RunTable() {
           <span className="font-mono text-sm text-zone-9 tabular-nums">
             Discards {s.discardsLeft}/{MAX_DISCARDS}
           </span>
+          <button
+            type="button"
+            onClick={openTuto}
+            className="px-2 py-1 border border-zone-5 text-zone-9 font-mono text-[11px] uppercase hover:bg-zone-2"
+            aria-label="Rouvrir le tutoriel"
+          >
+            ? Aide
+          </button>
         </div>
       </div>
 
@@ -221,23 +239,27 @@ function DefeatPanel() {
     <section
       role="status"
       aria-live="polite"
-      className="mt-4 p-6 bg-zone-1 border-2 border-[color:var(--pink)] rounded-lg grid gap-3 text-center"
+      className="mt-4 p-8 bg-zone-1 border-2 border-[color:var(--pink)] rounded-lg grid gap-4 text-center"
     >
-      <p className="legend text-xs text-[color:var(--pink)]">RUN TERMINÉE</p>
-      <h3 className="legend text-2xl text-zone-10">Ante {s.ante} · {blind.name}</h3>
+      <p className="legend text-xs text-[color:var(--pink)]">RUN TERMINÉE · ANTE {s.ante}</p>
+      <h3 className="legend text-3xl text-zone-10">{blind.name}</h3>
       <p className="text-sm text-zone-9">
         Score final : <span className="font-mono text-[color:var(--gold)]">{s.scoreThisBlind.toLocaleString("fr-FR")}</span>
         {" "}· Objectif : <span className="font-mono">{blind.target.toLocaleString("fr-FR")}</span>
       </p>
       {blind.twist && (
-        <p className="text-xs text-zone-8 max-w-[60ch] mx-auto">
-          <strong className="text-[color:var(--pink)]">Leçon :</strong> {blind.twist.teaching}
-        </p>
+        <div className="mx-auto max-w-[60ch] p-4 bg-zone-0 border border-[color:var(--pink)]/40 rounded-md grid gap-2 text-left">
+          <p className="legend text-[11px] text-[color:var(--pink)]">LEÇON WCAG</p>
+          <p className="text-sm text-zone-9 leading-relaxed">{blind.twist.teaching}</p>
+        </div>
       )}
-      <div>
+      <div className="flex gap-3 justify-center flex-wrap">
         <button type="button" className="chip-pink" onClick={() => s.startRun()}>
           Nouvelle run
         </button>
+        <a href="/leaderboard" className="chip-purple">
+          Voir le leaderboard
+        </a>
       </div>
     </section>
   );
