@@ -1,26 +1,301 @@
 @import "tailwindcss";
 
+/* ── A11y Club · zone-sheets world ─────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Eleven-step zone ramp (Zone 0 = deepest, Zone X = brightest). Snapped. */
+  --zone-0:  #0a0a0b;
+  --zone-1:  #17171a;
+  --zone-2:  #272729;
+  --zone-3:  #3a3a3d;
+  --zone-4:  #525256;
+  --zone-5:  #6e6e73;
+  --zone-6:  #8c8c92;
+  --zone-7:  #abacb0;
+  --zone-8:  #c7c7cb;
+  --zone-9:  #dedee1;
+  --zone-10: #f1f1f2;
+
+  /* Accent: dichroic magenta. Filtration-only, hard-edged, never gradient. */
+  --accent-magenta: #e71d73;
+
+  /* Sheet tint — translucent warm paper, like tracing laid over backlit ramp. */
+  --sheet-tint: 245 240 232;      /* rgb triplet, used with /α */
+  --sheet-ink:  var(--zone-0);
+  --sheet-ink-dim: var(--zone-2);
+
+  /* Hatch rendering (SVG data url references below). */
+  --hatch-plus:   rgba(10, 10, 11, 0.82);
+  --hatch-minus:  rgba(231, 29, 115, 0.9);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--zone-9);
+  --color-foreground: var(--zone-0);
+  --color-accent: var(--accent-magenta);
+  --color-zone-0: var(--zone-0);
+  --color-zone-1: var(--zone-1);
+  --color-zone-2: var(--zone-2);
+  --color-zone-3: var(--zone-3);
+  --color-zone-4: var(--zone-4);
+  --color-zone-5: var(--zone-5);
+  --color-zone-6: var(--zone-6);
+  --color-zone-7: var(--zone-7);
+  --color-zone-8: var(--zone-8);
+  --color-zone-9: var(--zone-9);
+  --color-zone-10: var(--zone-10);
+  --font-sans:   var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-oswald), var(--font-inter), system-ui, sans-serif;
+  --font-mono:   var(--font-jetbrains), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { color-scheme: light; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--zone-9);
+  color: var(--zone-0);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11", "tnum";
 }
+
+/* ── Browser surfaces inherit the world, not the browser defaults ─────── */
+::selection {
+  background: var(--accent-magenta);
+  color: var(--zone-0);
+}
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--zone-9); }
+::-webkit-scrollbar-thumb {
+  background: var(--zone-5);
+  border: 3px solid var(--zone-9);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--zone-3); }
+html { scrollbar-color: var(--zone-5) var(--zone-9); }
+
+input, textarea, [contenteditable] { caret-color: var(--accent-magenta); }
+
+:focus-visible {
+  outline: 2px solid var(--accent-magenta);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+/* Numerals and criterion codes always tabular. */
+.font-mono, code, kbd, samp {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "zero";
+}
+
+/* ── Zone ramp as background ──────────────────────────────────────────── */
+/* Horizontal 11-step ramp. Each band exactly 1/11th of the width. */
+.zone-ramp-h {
+  background: linear-gradient(
+    90deg,
+    var(--zone-0)  0        9.0909%,
+    var(--zone-1)  9.0909%  18.1818%,
+    var(--zone-2)  18.1818% 27.2727%,
+    var(--zone-3)  27.2727% 36.3636%,
+    var(--zone-4)  36.3636% 45.4545%,
+    var(--zone-5)  45.4545% 54.5454%,
+    var(--zone-6)  54.5454% 63.6363%,
+    var(--zone-7)  63.6363% 72.7272%,
+    var(--zone-8)  72.7272% 81.8181%,
+    var(--zone-9)  81.8181% 90.9090%,
+    var(--zone-10) 90.9090% 100%
+  );
+}
+/* Vertical variant for narrow screens — the zone wedge repeats at each band head. */
+.zone-ramp-v {
+  background: linear-gradient(
+    180deg,
+    var(--zone-0)  0        9.0909%,
+    var(--zone-1)  9.0909%  18.1818%,
+    var(--zone-2)  18.1818% 27.2727%,
+    var(--zone-3)  27.2727% 36.3636%,
+    var(--zone-4)  36.3636% 45.4545%,
+    var(--zone-5)  45.4545% 54.5454%,
+    var(--zone-6)  54.5454% 63.6363%,
+    var(--zone-7)  63.6363% 72.7272%,
+    var(--zone-8)  72.7272% 81.8181%,
+    var(--zone-9)  81.8181% 90.9090%,
+    var(--zone-10) 90.9090% 100%
+  );
+}
+
+/* ── Translucent sheet, laid over the backlit ramp ────────────────────── */
+.sheet {
+  background-color: rgb(var(--sheet-tint) / 0.88);
+  color: var(--sheet-ink);
+  border: 1px solid rgb(var(--sheet-tint) / 0.5);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.4) inset,
+    0 24px 48px -16px rgba(0, 0, 0, 0.55),
+    0 2px 8px -2px rgba(0, 0, 0, 0.35);
+}
+.sheet-dim {
+  background-color: rgb(var(--sheet-tint) / 0.72);
+  color: var(--sheet-ink-dim);
+}
+/* The sheet rotates on desktop only — on mobile it sits flat so content never clips. */
+.sheet-rotated { transform: none; }
+@media (min-width: 768px) {
+  .sheet-rotated { transform: rotate(var(--sheet-angle, 0deg)); }
+}
+
+/* ── Hatching for conflicts (two sheets' criteria colliding) ──────────── */
+.hatch-conflict {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(10, 10, 11, 0.0) 0 6px,
+      rgba(10, 10, 11, 0.55) 6px 7px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(231, 29, 115, 0.0) 0 6px,
+      rgba(231, 29, 115, 0.75) 6px 7px
+    );
+}
+.hatch-plus {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(10, 10, 11, 0.0) 0 5px,
+    rgba(10, 10, 11, 0.5) 5px 6px
+  );
+}
+
+/* Cards — two-step mask (dark back, paper front), flipped via 3D rotateY */
+.card-flip {
+  perspective: 1200px;
+}
+.card-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 15rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 0.75, 0.18, 1);
+  cursor: pointer;
+}
+.card-flip.is-flipped .card-flip-inner {
+  transform: rotateY(180deg);
+}
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.5rem 1.25rem;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--zone-3);
+}
+.card-back {
+  background: var(--zone-0);
+  color: var(--zone-9);
+}
+.card-front {
+  background: rgb(var(--sheet-tint) / 0.95);
+  color: var(--zone-0);
+  transform: rotateY(180deg);
+}
+.card-flip-inner:focus-visible {
+  outline: 2px solid var(--accent-magenta);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-flip-inner { transition-duration: 0.01ms !important; }
+}
+
+/* Bluff bet button — paper chip with hatchable depth */
+.bluff-bet {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.5rem;
+  text-align: left;
+  background-color: rgb(var(--sheet-tint) / 0.9);
+  border: 1px solid var(--zone-6);
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+.bluff-bet:hover {
+  background-color: rgb(var(--sheet-tint) / 1);
+  border-color: var(--accent-magenta);
+}
+.bluff-bet:focus-visible {
+  outline-offset: 3px;
+}
+
+/* Dotted outline = "held back" (opted out). */
+.held-back { outline: 1px dashed var(--zone-3); outline-offset: 2px; }
+
+/* ── Primary action chip: magenta on dark ink, unmixed, hard-edged ─────── */
+.chip-magenta {
+  background: var(--accent-magenta);
+  color: var(--zone-0);
+  padding: 0.65rem 1.1rem 0.6rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.875rem;
+  line-height: 1;
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid var(--zone-0);
+}
+.chip-magenta:hover { background: #ff2d87; }
+.chip-magenta:focus-visible { outline-offset: 3px; }
+
+/* ── Legend caps (tracked condensed) ──────────────────────────────────── */
+.legend {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+}
+
+/* Konami jackpot — confetti fall */
+@keyframes jackpot-fall {
+  0%   { transform: translateY(0) rotate(0); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0.6; }
+}
+
+/* ── Motion: respect prefers-reduced-motion ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .sheet { transform: none !important; }
+}
+
+/* Skip-link visible on focus only. */
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  transform: translateY(-120%);
+  background: var(--accent-magenta);
+  color: var(--zone-0);
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.85rem;
+  z-index: 100;
+  transition: transform 180ms ease-out;
+}
+.skip-link:focus-visible { transform: translateY(0); }

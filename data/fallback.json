@@ -1,0 +1,168 @@
+{
+  "roue": {
+    "fr": [
+      {
+        "label": "Contrastes",
+        "weight": 0.25,
+        "rationale": "Le critère 1.4.3 (WCAG) exige un contraste minimum de 4.5:1. C'est le défaut le plus fréquent."
+      },
+      {
+        "label": "Navigation clavier",
+        "weight": 0.2,
+        "rationale": "Un tiers des utilisateurs assistifs naviguent au clavier. Critères 2.1.1 et 2.4.7."
+      },
+      {
+        "label": "Alt des images",
+        "weight": 0.15,
+        "rationale": "Critère 1.1.1 — chaque image informative doit avoir un attribut alt pertinent."
+      },
+      {
+        "label": "Hiérarchie des titres",
+        "weight": 0.15,
+        "rationale": "Un plan de titres h1→h6 cohérent aide la compréhension par les lecteurs d'écran."
+      },
+      {
+        "label": "Labels de formulaire",
+        "weight": 0.15,
+        "rationale": "Chaque input doit avoir un label lié (<label for>) — critère 3.3.2."
+      },
+      {
+        "label": "Prefers-reduced-motion",
+        "weight": 0.1,
+        "rationale": "Certaines personnes ont des troubles vestibulaires — critère 2.3.3."
+      }
+    ],
+    "en": [
+      {
+        "label": "Contrast",
+        "weight": 0.25,
+        "rationale": "WCAG 1.4.3 requires a 4.5:1 minimum contrast. Most common defect."
+      },
+      {
+        "label": "Keyboard navigation",
+        "weight": 0.2,
+        "rationale": "A third of assistive users navigate via keyboard. See 2.1.1 and 2.4.7."
+      },
+      {
+        "label": "Image alt text",
+        "weight": 0.15,
+        "rationale": "WCAG 1.1.1 — every informative image needs a meaningful alt."
+      },
+      {
+        "label": "Heading structure",
+        "weight": 0.15,
+        "rationale": "A consistent h1→h6 outline helps screen readers understand the page."
+      },
+      {
+        "label": "Form labels",
+        "weight": 0.15,
+        "rationale": "Every input needs an associated label (<label for>) — WCAG 3.3.2."
+      },
+      {
+        "label": "Prefers-reduced-motion",
+        "weight": 0.1,
+        "rationale": "People with vestibular disorders need motion to stop — WCAG 2.3.3."
+      }
+    ]
+  },
+  "cartes": {
+    "fr": [
+      {
+        "title": "Le focus visible",
+        "body": "Quand on navigue au clavier, l'élément actif doit être visuellement distingué. Jamais `outline: none` sans remplacement."
+      },
+      {
+        "title": "Les régions ARIA",
+        "body": "Nommer les régions principales (`<main>`, `<nav>`, `<aside>`) permet aux lecteurs d'écran de sauter directement au contenu."
+      },
+      {
+        "title": "aria-live",
+        "body": "Pour annoncer un résultat dynamique sans voler le focus, utilisez `aria-live=\"polite\"` sur un conteneur dédié."
+      },
+      {
+        "title": "Contrastes AA",
+        "body": "Texte normal : 4.5:1 minimum. Texte large (≥18pt bold ou 24pt) : 3:1 minimum. Vérifiez avec axe DevTools."
+      },
+      {
+        "title": "Skip link",
+        "body": "Un lien « Aller au contenu » placé en premier dans le DOM, visible au focus, économise des tabulations aux utilisateurs clavier."
+      }
+    ],
+    "en": [
+      {
+        "title": "Visible focus",
+        "body": "When navigating by keyboard, the active element must be visually distinct. Never `outline: none` without a replacement."
+      },
+      {
+        "title": "ARIA landmarks",
+        "body": "Named regions (`<main>`, `<nav>`, `<aside>`) let screen readers jump straight to content."
+      },
+      {
+        "title": "aria-live",
+        "body": "To announce a dynamic result without stealing focus, use `aria-live=\"polite\"` on a dedicated container."
+      },
+      {
+        "title": "AA contrast",
+        "body": "Body text: 4.5:1 min. Large text (≥18pt bold or 24pt): 3:1 min. Check with axe DevTools."
+      },
+      {
+        "title": "Skip link",
+        "body": "A skip link placed first in the DOM, visible on focus, saves many tab presses for keyboard users."
+      }
+    ]
+  },
+  "bluff": {
+    "fr": [
+      {
+        "claim": "Tous les boutons doivent avoir un attribut aria-label.",
+        "truth": false,
+        "explanation": "Un bouton avec un texte visible n'a pas besoin d'aria-label — le texte sert déjà de nom accessible. Ajouter aria-label quand il n'y a qu'une icône.",
+        "source": "WCAG 2.5.3 Label in Name"
+      },
+      {
+        "claim": "Un contraste de 3:1 suffit pour du texte normal.",
+        "truth": false,
+        "explanation": "Pour du texte normal, le minimum AA est 4.5:1. 3:1 est le seuil pour du texte large (≥18pt bold ou ≥24pt).",
+        "source": "WCAG 1.4.3 Contrast (Minimum)"
+      },
+      {
+        "claim": "On peut supprimer l'outline du focus si on fournit un remplacement visible.",
+        "truth": true,
+        "explanation": "Oui — l'important est qu'un indicateur de focus soit visible et suffisamment contrasté. Pas d'`outline: none` nu, mais un remplacement est accepté.",
+        "source": "WCAG 2.4.7 Focus Visible"
+      },
+      {
+        "claim": "Les transitions CSS doivent être désactivées si prefers-reduced-motion est à reduce.",
+        "truth": true,
+        "explanation": "Oui — respectez la préférence système pour les personnes atteintes de troubles vestibulaires.",
+        "source": "WCAG 2.3.3 Animation from Interactions"
+      }
+    ],
+    "en": [
+      {
+        "claim": "All buttons must have an aria-label attribute.",
+        "truth": false,
+        "explanation": "A button with visible text does not need aria-label — the text serves as the accessible name. Use aria-label only when the button has an icon only.",
+        "source": "WCAG 2.5.3 Label in Name"
+      },
+      {
+        "claim": "A contrast ratio of 3:1 is enough for body text.",
+        "truth": false,
+        "explanation": "Body text needs a minimum AA ratio of 4.5:1. 3:1 is the threshold for large text (≥18pt bold or ≥24pt).",
+        "source": "WCAG 1.4.3 Contrast (Minimum)"
+      },
+      {
+        "claim": "Removing the focus outline is fine if you provide a visible replacement.",
+        "truth": true,
+        "explanation": "Yes — what matters is that a focus indicator is visible and sufficiently contrasted. Bare `outline: none` is bad, replacement is fine.",
+        "source": "WCAG 2.4.7 Focus Visible"
+      },
+      {
+        "claim": "CSS transitions should be disabled when prefers-reduced-motion is set to reduce.",
+        "truth": true,
+        "explanation": "Yes — respect the system preference for users with vestibular disorders.",
+        "source": "WCAG 2.3.3 Animation from Interactions"
+      }
+    ]
+  }
+}

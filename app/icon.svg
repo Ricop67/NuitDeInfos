@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-label="A11y Club">
+  <circle cx="16" cy="16" r="15" fill="#0a0a0b"/>
+  <circle cx="16" cy="16" r="15" fill="none" stroke="#e71d73" stroke-width="2" stroke-dasharray="3 2"/>
+  <circle cx="16" cy="16" r="8" fill="none" stroke="#e71d73" stroke-width="2"/>
+  <text x="16" y="20" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#e71d73">A11</text>
+</svg>

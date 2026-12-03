@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable — commit surfaces + config, ignore working material
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/scratch/
+.impeccable/questions/
+.impeccable/hook.cache.json
+.impeccable/config.local.json

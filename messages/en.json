@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "A11y Club — Learn web accessibility by betting",
+    "description": "A learning game that teaches WCAG through repurposed casino mechanics."
+  },
+  "nav": {
+    "home": "Home",
+    "salon": "Salon",
+    "about": "About",
+    "responsible": "Responsible play"
+  },
+  "lang": {
+    "toggle": "Change language",
+    "fr": "Français",
+    "en": "English"
+  },
+  "salon": {
+    "title": "The Salon",
+    "intro": "Pick a table. Each one teaches a facet of accessibility.",
+    "tables": {
+      "roue": "The Orientation Wheel",
+      "cartes": "The Review Cards",
+      "bluff": "The Bluff Table",
+      "wallet": "Your Wallet"
+    }
+  },
+  "wheel": {
+    "spin": "Spin the wheel",
+    "spinning": "The wheel is spinning…",
+    "result": "Result:",
+    "explain": "Why these odds?"
+  },
+  "cards": {
+    "flip": "Flip the card",
+    "flipped": "Card flipped:"
+  },
+  "bluff": {
+    "bet": {
+      "true": "True",
+      "false": "False"
+    },
+    "stake": "Stake:",
+    "verdict": {
+      "correct": "Correct!",
+      "wrong": "Missed."
+    },
+    "explain": "Explanation"
+  },
+  "tokens": {
+    "wallet": "Wallet",
+    "balance": "Tokens:",
+    "earned": "+{n} tokens",
+    "spent": "-{n} tokens"
+  },
+  "a11y": {
+    "soundToggle": "Toggle sound",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "skipToMain": "Skip to main content",
+    "liveResult": "Live result"
+  },
+  "responsible": {
+    "title": "Responsible play",
+    "body": "No real money is involved in this app. Tokens have no monetary value. The mechanics are repurposed for teaching: no pressing timers, no dark patterns, a stop button is always available."
+  },
+  "notFound": {
+    "title": "No more bets",
+    "body": "This page doesn't exist. Go back to the Salon.",
+    "cta": "Back to Salon"
+  }
+}

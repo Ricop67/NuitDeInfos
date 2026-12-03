@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "title": "A11y Club — Apprenez l'accessibilité web en pariant",
+    "description": "Un jeu d'apprentissage qui enseigne les WCAG via des mécaniques de casino détournées."
+  },
+  "nav": {
+    "home": "Accueil",
+    "salon": "Salon",
+    "about": "À propos",
+    "responsible": "Jeu responsable"
+  },
+  "lang": {
+    "toggle": "Changer de langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "salon": {
+    "title": "Le Salon",
+    "intro": "Choisissez une table. Chaque table enseigne un pan de l'accessibilité.",
+    "tables": {
+      "roue": "La Roue d'orientation",
+      "cartes": "Les Cartes de révision",
+      "bluff": "La Table de Bluff",
+      "wallet": "Votre Wallet"
+    }
+  },
+  "wheel": {
+    "spin": "Lancer la roue",
+    "spinning": "La roue tourne…",
+    "result": "Résultat :",
+    "explain": "Pourquoi cette cote ?"
+  },
+  "cards": {
+    "flip": "Retourner la carte",
+    "flipped": "Carte retournée :"
+  },
+  "bluff": {
+    "bet": {
+      "true": "Vrai",
+      "false": "Faux"
+    },
+    "stake": "Mise :",
+    "verdict": {
+      "correct": "Correct !",
+      "wrong": "Raté."
+    },
+    "explain": "Explication"
+  },
+  "tokens": {
+    "wallet": "Wallet",
+    "balance": "Jetons :",
+    "earned": "+{n} jetons",
+    "spent": "-{n} jetons"
+  },
+  "a11y": {
+    "soundToggle": "Activer / couper le son",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "skipToMain": "Aller au contenu principal",
+    "liveResult": "Résultat annoncé"
+  },
+  "responsible": {
+    "title": "Jeu responsable",
+    "body": "Aucun argent réel n'intervient dans cette application. Les jetons n'ont aucune valeur monétaire. Les mécaniques sont détournées à des fins pédagogiques : aucun timer pressant, aucun dark pattern, bouton stop toujours accessible."
+  },
+  "notFound": {
+    "title": "Rien ne va plus",
+    "body": "Cette page n'existe pas. Retournez au Salon.",
+    "cta": "Retour au Salon"
+  }
+}
