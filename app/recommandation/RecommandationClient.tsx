@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useI18n } from "@/lib/i18n";
 import { useStats, statsPayload, ALL_TOPICS } from "@/lib/casino/stats";
 import { AISourceBadge } from "@/components/a11y/AISourceBadge";
+import { SkillsRadar } from "@/components/game/SkillsRadar";
 
 type Recommendation = {
   topic: string;
@@ -96,6 +97,8 @@ export function RecommandationClient() {
             : "Pas encore de données de jeu — les recommandations ci-dessous sont un point de départ sûr. Jouez une manche de Bluff ou d'Audit Flash et revenez pour une liste personnalisée."}
         </aside>
       )}
+
+      <SkillsRadar />
 
       <ol className="grid gap-4 list-none">
         {loading && recs.length === 0 && Array.from({ length: 3 }).map((_, i) => (

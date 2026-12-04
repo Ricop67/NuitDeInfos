@@ -20,8 +20,8 @@ import { useStats, topicFromWCAG } from "@/lib/casino/stats";
 
 type Phase = "stake" | "reveal" | "picking" | "resolved";
 
-const REVEAL_MS_DEFAULT = 3000;
-const REVEAL_MS_SR = 10000;
+const REVEAL_MS_DEFAULT = 5000;
+const REVEAL_MS_SR = 12000;
 const MIN_STAKE = 1;
 const MAX_STAKE = 20;
 
@@ -47,6 +47,7 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
     message: string;
   } | null>(null);
   const [srMode, setSrMode] = useState(false);
+  const [freezeReveal, setFreezeReveal] = useState(false);
   const [revealLeft, setRevealLeft] = useState(0);
   const [recentThemes, setRecentThemes] = useState<string[]>([]);
   const [roundNumber, setRoundNumber] = useState(1);
@@ -102,11 +103,14 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
 
   useEffect(() => {
     if (phase !== "reveal") return;
+    if (freezeReveal) return;
     const total = srMode ? REVEAL_MS_SR : REVEAL_MS_DEFAULT;
-    setRevealLeft(total);
+    // On resume, start from the remaining time, not the full total.
+    const initial = revealLeft > 0 && revealLeft < total ? revealLeft : total;
+    setRevealLeft(initial);
     const start = Date.now();
     const int = window.setInterval(() => {
-      const left = total - (Date.now() - start);
+      const left = initial - (Date.now() - start);
       setRevealLeft(Math.max(0, left));
       if (left <= 0) {
         window.clearInterval(int);
@@ -114,7 +118,8 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
       }
     }, 80);
     return () => window.clearInterval(int);
-  }, [phase, srMode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, srMode, freezeReveal]);
 
   const togglePick = useCallback((idx: number) => {
     setPicked((prev) => {
@@ -343,13 +348,40 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
       )}
 
       {phase === "reveal" && round && (
-        <RevealStage
-          round={round}
-          pct={revealPct}
-          srMode={srMode}
-          liveRef={liveRef}
-          t={t}
-        />
+        <>
+          <RevealStage
+            round={round}
+            pct={revealPct}
+            srMode={srMode}
+            liveRef={liveRef}
+            t={t}
+          />
+          <div className="flex justify-center gap-3 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setFreezeReveal((f) => !f)}
+              aria-pressed={freezeReveal}
+              className="px-3 py-2 border font-mono text-[12px] uppercase tracking-wider"
+              style={{
+                borderColor: freezeReveal ? "var(--pink)" : "var(--txt-muted)",
+                color: freezeReveal ? "var(--pink)" : "var(--zone-10)",
+                background: freezeReveal ? "rgba(239,28,79,0.08)" : "transparent",
+              }}
+            >
+              {freezeReveal
+                ? locale === "en" ? "▶ Resume" : "▶ Reprendre"
+                : locale === "en" ? "⏸ Freeze image" : "⏸ Figer l'image"}
+            </button>
+            <button
+              type="button"
+              onClick={() => { setFreezeReveal(false); setRevealLeft(0); setPhase("picking"); }}
+              className="px-3 py-2 border font-mono text-[12px] uppercase tracking-wider text-zone-10 hover:bg-zone-2"
+              style={{ borderColor: "var(--txt-muted)" }}
+            >
+              {locale === "en" ? "Ready → pick" : "Prêt → parier"}
+            </button>
+          </div>
+        </>
       )}
 
       {(phase === "picking" || phase === "resolved") && round && (
