@@ -35,7 +35,9 @@ Un **deckbuilder type Balatro** mappé sur la grammaire WCAG :
 - **Modèle** : Anthropic Claude via `@anthropic-ai/sdk`
   - `claude-haiku-4-5` pour latence (roue, cartes des modes bonus)
   - `claude-sonnet-4-6` pour raisonnement (Boss Blinds, bluff)
-- **Côté serveur uniquement** : clé dans `.env.local`, jamais exposée au client. Tous les appels passent par les routes `/api/ai/{boss,roue,cartes,bluff}/route.ts`.
+- **Côté serveur uniquement** : clé dans `.env.local`, jamais exposée au client. Tous les appels passent par les routes `/api/ai/{boss,roue,cartes,bluff,croupier}/route.ts`.
+- **Simone, la croupière IA** (`components/game/SimoneCoach.tsx`) : réagit en direct aux événements du Salon (greet, reveal, win, lose) via `/api/ai/croupier` et parle dans un panneau `aria-live="polite"` — c'est le signe le plus visible de l'IA au cœur du jeu principal.
+- **`<AISourceBadge>`** (`components/a11y/AISourceBadge.tsx`) : indicateur unifié *IA en direct* / *Repli hors-ligne* affiché sur chaque table qui parle à Claude. Transparence totale sur ce qui est généré.
 - **Prompt caching activé** (`cache_control: { type: "ephemeral" }`) sur le system prompt.
 - **IA génère les Boss Blinds à chaque run** (`/api/ai/boss`) : nouveau twist a11y, nouvelle leçon, à chaque nouvelle partie → rejouabilité réelle, pas scriptée.
 - **Fallback JSON systématique** (`data/fallback.json` + `lib/game/blinds.ts > FALLBACK_BOSS_TWISTS`) : si l'API Claude tombe pendant la démo du jury, l'app bascule sans faille. Indicateur `SOURCE · AI | FALLBACK` visible.
@@ -82,6 +84,8 @@ En plus du gameplay principal, le header donne accès à trois **modes bonus** q
 8. **Vocabulaire casino filé** partout : *poser une sheet*, *faites vos jeux*, *stop*, *reset wallet*, blind badges, *ante*.
 9. **Curseur caret pink + scrollbar purple** : les surfaces browser héritent du thème casino.
 10. **Noms de Jokers** inspirés de la communauté a11y réelle : *Lighthouse Hero*, *axe DevTools*, *Léonie Watson*, *Deque Partner*, *WCAG Triple-A*, *WAVE Report*, *JAWS Overload*, *Focus Ring*.
+11. **Simone, la croupière** (sprite pixel-art 16×16) commente chaque main jouée sur le Salon — la figure du *croupier de casino* littéralement intégrée au jeu principal.
+12. **Fond de table différencié par salle** (`app/fond-contraste.css`) : salon = violet, roue = teal profond, cartes = indigo, bluff = oxblood — chaque *room* du casino a son tapis.
 
 ### Palette & branding
 
