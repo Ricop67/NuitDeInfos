@@ -12,6 +12,7 @@ import { Sheet } from "@/components/world/Sheet";
 import { MagentaChip } from "@/components/world/MagentaChip";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/casino/wallet";
+import { AISourceBadge } from "@/components/a11y/AISourceBadge";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "loading" | "ready" | "spinning" | "revealed";
@@ -125,12 +126,7 @@ export function Wheel() {
       <section aria-labelledby="wheel-label" className="grid gap-5">
         <div className="flex items-baseline justify-between gap-3 text-zone-10">
           <p className="legend text-xs">T·01 · DIAL · ZONE WEDGES</p>
-          <p className="font-mono text-[11px] text-zone-7">
-            SOURCE&nbsp;·&nbsp;
-            <span className={cn(source === "ai" ? "text-zone-10" : "text-zone-6")}>
-              {source === "ai" ? "IA" : source === "fallback" ? "FALLBACK" : "…"}
-            </span>
-          </p>
+          <AISourceBadge source={source} loading={phase === "loading"} />
         </div>
 
         <div className="relative">

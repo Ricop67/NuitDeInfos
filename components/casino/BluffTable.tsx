@@ -10,6 +10,7 @@ import { Sheet } from "@/components/world/Sheet";
 import { MagentaChip } from "@/components/world/MagentaChip";
 import { useWallet } from "@/lib/casino/wallet";
 import { useI18n } from "@/lib/i18n";
+import { AISourceBadge } from "@/components/a11y/AISourceBadge";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "loading" | "betting" | "revealed";
@@ -105,12 +106,7 @@ export function BluffTable() {
         <p className="legend text-xs">
           T·03 · BLUFF · CLAIM {claim ? `${index + 1}/${claims.length}` : "—"}
         </p>
-        <p className="font-mono text-[11px] text-zone-7">
-          CROUPIER&nbsp;·&nbsp;
-          <span className={cn(source === "ai" ? "text-zone-10" : "text-zone-6")}>
-            {source === "ai" ? "IA" : source === "fallback" ? "FALLBACK JSON" : "…"}
-          </span>
-        </p>
+        <AISourceBadge source={source} loading={phase === "loading"} />
       </div>
 
       {/* The claim sheet */}

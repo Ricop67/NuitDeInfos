@@ -15,6 +15,7 @@ import {
   type Phase as CharPhase,
 } from "@/data/characters";
 import { useAudioToggle, useSpeech } from "@/lib/casino/useSpeech";
+import { AISourceBadge } from "@/components/a11y/AISourceBadge";
 
 type Phase = "stake" | "reveal" | "picking" | "resolved";
 
@@ -292,9 +293,7 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
             </span>
           )}
           <span>{balance} ◎</span>
-          <span className={cn("opacity-50", source === "ai" ? "text-emerald-400" : "")}>
-            {source === "ai" ? "live" : source === "fallback" ? "cache" : "…"}
-          </span>
+          <AISourceBadge source={source} loading={source === null} />
           <button
             type="button"
             onClick={() => setAudioOn(!audioOn)}

@@ -11,6 +11,7 @@ import { MagentaChip } from "@/components/world/MagentaChip";
 import { useChecklist, checklistToMarkdown } from "@/lib/casino/checklist";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/casino/wallet";
+import { AISourceBadge } from "@/components/a11y/AISourceBadge";
 import { cn } from "@/lib/utils";
 
 type CardState = { data: CardData; flipped: boolean };
@@ -75,12 +76,7 @@ export function CardsTable() {
         <p className="legend text-xs">
           T·02 · MAIN · {cards.length ? `${cards.filter((c) => c.flipped).length}/${cards.length}` : "—"}
         </p>
-        <p className="font-mono text-[11px] text-zone-7">
-          SOURCE&nbsp;·&nbsp;
-          <span className={cn(source === "ai" ? "text-zone-10" : "text-zone-6")}>
-            {source === "ai" ? "IA" : source === "fallback" ? "FALLBACK" : "…"}
-          </span>
-        </p>
+        <AISourceBadge source={source} loading={source === null && !error} />
       </div>
 
       {/* Hand */}

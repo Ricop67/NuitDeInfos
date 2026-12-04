@@ -7,6 +7,7 @@ import { ScoreMeter } from "./ScoreMeter";
 import { JokerRack } from "./JokerRack";
 import { BlindBadge } from "./BlindGate";
 import { Tutorial, useTutorialAutoOpen } from "./Tutorial";
+import { SimoneCoach } from "./SimoneCoach";
 import { useRun, MAX_PLAYS, MAX_DISCARDS } from "@/lib/game/run";
 import { evaluateHand, scoreHand } from "@/lib/game/scoring";
 import { effects } from "@/lib/game/jokers";
@@ -109,6 +110,9 @@ export function RunTable() {
           </button>
         </div>
       </div>
+
+      {/* Simone, the croupier coach — Claude in the main loop */}
+      <SimoneCoach />
 
       {/* Score + jokers */}
       <div className="grid gap-5 lg:grid-cols-[320px_1fr] items-start">
