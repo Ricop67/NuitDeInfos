@@ -82,7 +82,7 @@
     "explain": "Explication"
   },
   "tokens": {
-    "wallet": "Wallet",
+    "wallet": "Caisse",
     "balance": "Jetons :",
     "earned": "+{n} jetons",
     "spent": "-{n} jetons"

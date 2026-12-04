@@ -6,7 +6,7 @@
 // a less-expected one. Odds are displayed as a sidebar table so the maths is
 // legible before the spin.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { WheelSlice } from "@/lib/ai/fallback";
+import { wheelFallback, type WheelSlice } from "@/lib/ai/fallback";
 import { weightedSample } from "@/lib/casino/probas";
 import { Sheet } from "@/components/world/Sheet";
 import { MagentaChip } from "@/components/world/MagentaChip";
@@ -36,12 +36,17 @@ function wedgePath(startAngle: number, endAngle: number, r: number) {
   return `M 200 200 L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
 }
 
-export function Wheel() {
+type Profile = { level?: "beginner" | "intermediate"; role?: string; known?: string[] };
+
+export function Wheel({ profile }: { profile?: Profile } = {}) {
   const { locale, t } = useI18n();
   const earn = useWallet((s) => s.earn);
-  const [slices, setSlices] = useState<WheelSlice[]>([]);
+  // Start with the local fallback so the wheel is immediately usable, even
+  // if the API call is slow or fails. The badge communicates the source
+  // transparently.
+  const [slices, setSlices] = useState<WheelSlice[]>(() => wheelFallback(locale));
   const [source, setSource] = useState<"ai" | "fallback" | null>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>("ready");
   const [rotation, setRotation] = useState(0);
   const [winner, setWinner] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,25 +54,25 @@ export function Wheel() {
   const wheelRef = useRef<SVGSVGElement | null>(null);
 
   const load = useCallback(async () => {
-    setPhase("loading");
     setError(null);
+    // Keep the already-rendered fallback on screen while the IA call runs.
     try {
       const res = await fetch("/api/ai/roue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, profile: { level: "beginner" } }),
+        body: JSON.stringify({ locale, profile: profile ?? { level: "beginner" } }),
+        signal: AbortSignal.timeout(8000),
       });
       const data: { slices: WheelSlice[]; source: "ai" | "fallback" } = await res.json();
-      setSlices(data.slices);
+      if (data.slices?.length) setSlices(data.slices);
       setSource(data.source);
       setWinner(null);
       setRotation(0);
-      setPhase("ready");
     } catch {
-      setError("Impossible de charger la roue.");
-      setPhase("idle");
+      // Silent: the fallback is already on screen; mark the source.
+      setSource("fallback");
     }
-  }, [locale]);
+  }, [locale, profile]);
 
   useEffect(() => {
     load();
@@ -84,7 +89,7 @@ export function Wheel() {
   }
 
   const spin = () => {
-    if (phase !== "ready" && phase !== "revealed") return;
+    if (phase === "spinning") return;
     if (!slices.length) return;
     const pick = weightedSample(slices);
     const pickIdx = slices.indexOf(pick);
@@ -125,8 +130,8 @@ export function Wheel() {
       {/* Wheel */}
       <section aria-labelledby="wheel-label" className="grid gap-5">
         <div className="flex items-baseline justify-between gap-3 text-zone-10">
-          <p className="legend text-xs">T·01 · DIAL · ZONE WEDGES</p>
-          <AISourceBadge source={source} loading={phase === "loading"} />
+          <p className="legend text-xs">T·01 · CADRAN · SECTEURS WCAG</p>
+          <AISourceBadge source={source} loading={source === null} />
         </div>
 
         <div className="relative">

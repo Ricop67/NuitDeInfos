@@ -7,6 +7,7 @@ import { WalletChip } from "./WalletChip";
 import { cn } from "@/lib/utils";
 
 const nav = [
+  { href: "/musee", label: "MUSÉE", code: "M" },
   { href: "/salon", label: "JOUER", code: "T·00" },
   { href: "/leaderboard", label: "LEADERBOARD", code: "LB" },
   { href: "/roue", label: "ROUE", code: "T·01" },
@@ -53,7 +54,8 @@ export function AppHeader() {
               >
                 <span
                   aria-hidden
-                  className={cn("mr-1.5 font-normal", active ? "text-white/90" : "text-zone-6")}
+                  className="mr-1.5 font-normal"
+                  style={active ? { color: "rgba(255,255,255,0.9)" } : { color: "var(--txt-muted)" }}
                 >
                   {n.code}
                 </span>

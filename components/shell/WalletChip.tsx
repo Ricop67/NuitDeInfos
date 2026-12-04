@@ -17,7 +17,7 @@ export function WalletChip({ className }: { className?: string }) {
         className,
       )}
     >
-      <span className="text-zone-6">{t("tokens.wallet")}</span>
+      <span style={{ color: "var(--txt-muted)" }}>{t("tokens.wallet")}</span>
       <span
         aria-hidden
         className="tabular-nums text-[14px] leading-none"
@@ -25,7 +25,7 @@ export function WalletChip({ className }: { className?: string }) {
       >
         {String(balance).padStart(3, "0")}
       </span>
-      <span className="text-zone-6">jetons</span>
+      <span style={{ color: "var(--txt-muted)" }}>jetons</span>
     </div>
   );
 }

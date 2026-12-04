@@ -17,8 +17,8 @@ export default function BluffPage() {
         >
           Le croupier annonce. Vous misez. Il explique.
         </h1>
-        <p className="text-[15px] leading-[1.55] text-zone-9 max-w-[62ch]">
-          Un bon pari ramène le double. Un mauvais pari fait épaissir le cross-hatch — vous apprenez
+        <p className="text-[15px] leading-[1.55] max-w-[62ch]" style={{ color: "var(--txt-muted)" }}>
+          Un bon pari ramène le double. Un mauvais pari épaissit le hachurage — vous apprenez
           quand même parce que la source WCAG tombe avec le verdict.
         </p>
       </header>

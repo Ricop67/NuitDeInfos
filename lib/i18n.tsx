@@ -31,13 +31,16 @@ function resolve(dict: Dict, path: string): string {
   return typeof cur === "string" ? cur : path;
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("fr");
+function readStoredLocale(): Locale {
+  if (typeof window === "undefined") return "fr";
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return stored === "en" ? "en" : "fr";
+}
 
-  useEffect(() => {
-    const stored = typeof window !== "undefined" ? localStorage.getItem(STORAGE_KEY) : null;
-    if (stored === "fr" || stored === "en") setLocaleState(stored);
-  }, []);
+export function I18nProvider({ children }: { children: ReactNode }) {
+  // Lazy initialiser → no useEffect-triggered re-render on mount, which also
+  // fixes the react-hooks/set-state-in-effect lint error.
+  const [locale, setLocaleState] = useState<Locale>(readStoredLocale);
 
   useEffect(() => {
     if (typeof document !== "undefined") document.documentElement.lang = locale;

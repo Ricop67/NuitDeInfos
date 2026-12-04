@@ -1,5 +1,6 @@
-// Roue — real table backed by /api/ai/roue.
-import { Wheel } from "@/components/casino/Wheel";
+// Roue — real table backed by /api/ai/roue. A ProfileGate collects the
+// learner profile so the IA weighting is actually personalised.
+import { RouePageClient } from "./RouePageClient";
 
 export default function RouePage() {
   return (
@@ -23,7 +24,7 @@ export default function RouePage() {
         </p>
       </header>
 
-      <Wheel />
+      <RouePageClient />
     </section>
   );
 }

@@ -16,15 +16,15 @@ type Panel = {
 
 const PANELS: Panel[] = [
   {
-    title: "Le deck : 52 critères WCAG",
-    body: "Chaque carte est un critère réel de WCAG 2.2 (contraste, clavier, labels…). Les 4 suits sont les 4 principes WCAG : Perceivable, Operable, Understandable, Robust.",
+    title: "Le jeu : 52 critères WCAG",
+    body: "Chaque carte est un critère réel de WCAG 2.2 (contraste, clavier, labels…). Les 4 couleurs sont les 4 principes WCAG : Perceptible, Opérable, Compréhensible, Robuste.",
     visual: (
       <div className="flex gap-3 justify-center">
         {[
-          { glyph: "◆", col: "var(--pink)", label: "Perceivable", code: "1.x" },
-          { glyph: "♣", col: "var(--purple)", label: "Operable", code: "2.x" },
-          { glyph: "♥", col: "#d97706", label: "Understandable", code: "3.x" },
-          { glyph: "♠", col: "#0f766e", label: "Robust", code: "4.x" },
+          { glyph: "◆", col: "var(--pink)", label: "Perceptible", code: "1.x" },
+          { glyph: "♣", col: "var(--purple)", label: "Opérable", code: "2.x" },
+          { glyph: "♥", col: "#d97706", label: "Compréhensible", code: "3.x" },
+          { glyph: "♠", col: "#0f766e", label: "Robuste", code: "4.x" },
         ].map((s) => (
           <div
             key={s.label}
@@ -39,21 +39,21 @@ const PANELS: Panel[] = [
     ),
   },
   {
-    title: "Pose ta main, pattern du poker",
-    body: "Tire 8 cartes, joue en 1 à 5. Le jeu détecte le pattern (Paire, Suite, Couleur…) et calcule chips × mult. Plus la main est rare, plus le score est gros.",
+    title: "Pose ta main, modèle du poker",
+    body: "Tire 8 cartes, joue en 1 à 5. Le jeu détecte le modèle (Paire, Suite, Couleur…) et calcule jetons × multiplicateur. Plus la main est rare, plus le score est gros.",
     visual: (
       <div className="grid gap-2 font-mono text-xs text-zone-9 max-w-[32ch] mx-auto">
-        <div className="flex justify-between"><span>Paire (2 critères same suit)</span><span className="text-[color:var(--pink)]">×2</span></div>
-        <div className="flex justify-between"><span>Brelan (3 same)</span><span className="text-[color:var(--pink)]">×3</span></div>
-        <div className="flex justify-between"><span>Couleur (5 same suit)</span><span className="text-[color:var(--pink)]">×4</span></div>
-        <div className="flex justify-between"><span>Full House</span><span className="text-[color:var(--pink)]">×4</span></div>
-        <div className="flex justify-between"><span>Straight Flush</span><span className="text-[color:var(--gold)]">×8</span></div>
+        <div className="flex justify-between"><span>Paire (2 critères même couleur)</span><span className="text-[color:var(--pink)]">×2</span></div>
+        <div className="flex justify-between"><span>Brelan (3 identiques)</span><span className="text-[color:var(--pink)]">×3</span></div>
+        <div className="flex justify-between"><span>Couleur (5 même couleur)</span><span className="text-[color:var(--pink)]">×4</span></div>
+        <div className="flex justify-between"><span>Main pleine</span><span className="text-[color:var(--pink)]">×4</span></div>
+        <div className="flex justify-between"><span>Quinte flush</span><span className="text-[color:var(--gold)]">×8</span></div>
       </div>
     ),
   },
   {
     title: "Les Blinds — ton audit",
-    body: "Chaque Blind simule un écran à auditer. Small, Big, puis Boss. Le Boss Blind a un twist : une vraie faille d'accessibilité qui débuffe ton deck. Tu l'apprends en jouant contre.",
+    body: "Chaque Blind simule un écran à auditer. Small, Big, puis Boss. Le Blind Boss a un twist : une vraie faille d'accessibilité qui pénalise ton jeu. Tu l'apprends en jouant contre.",
     visual: (
       <div className="grid gap-2 text-sm">
         <div className="p-3 bg-zone-0 border border-[#8ab4f8] rounded">
@@ -64,7 +64,7 @@ const PANELS: Panel[] = [
         </div>
         <div className="p-3 bg-[color:var(--pink)]/10 border border-[color:var(--pink)] rounded">
           <p className="legend text-xs text-[color:var(--pink)]">BOSS · The Colorblind · ≥ 500</p>
-          <p className="text-[11px] text-zone-9 mt-1 italic">Les cartes Perceivable donnent 0 chip (WCAG 1.4.1)</p>
+          <p className="text-[11px] text-zone-9 mt-1 italic">Les cartes Perceptible donnent 0 jeton (WCAG 1.4.1)</p>
         </div>
       </div>
     ),
@@ -76,11 +76,11 @@ const PANELS: Panel[] = [
       <div className="grid gap-2 max-w-[36ch] mx-auto">
         <div className="joker-slot">
           <p className="joker-name">Lighthouse Hero</p>
-          <p className="joker-desc">+4 Mult si la main contient Perceivable</p>
+          <p className="joker-desc">+4 Mult si la main contient Perceptible</p>
         </div>
         <div className="joker-slot">
           <p className="joker-name">axe DevTools</p>
-          <p className="joker-desc">+30 Chips par carte Operable scorante</p>
+          <p className="joker-desc">+30 Jetons par carte Opérable scorante</p>
         </div>
       </div>
     ),

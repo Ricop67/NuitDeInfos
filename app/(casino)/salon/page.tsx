@@ -17,11 +17,11 @@ export default function SalonPage() {
         >
           Le Salon <span className="text-[color:var(--pink)]">A11y Club</span>
         </h1>
-        <p className="text-sm text-zone-9 max-w-[62ch]">
-          Un roguelike pédagogique : un deck de 52 critères WCAG répartis en 4 suits
-          (<span className="text-[color:var(--pink)]">Perceivable</span> ·
-          {" "}<span className="text-[color:var(--purple)]">Operable</span> · Understandable · Robust),
-          combos de poker, Jokers d'a11y et Boss Blinds qui simulent des contextes d'audit réels.
+        <p className="text-sm max-w-[62ch]" style={{ color: "var(--txt-muted)" }}>
+          Un roguelike pédagogique : un jeu de 52 critères WCAG répartis en 4 couleurs
+          (<span className="text-[color:var(--pink)]">Perceptible</span> ·
+          {" "}<span className="text-[color:var(--purple)]">Opérable</span> · Compréhensible · Robuste),
+          combinaisons de poker, Jokers d'a11y et Blinds Boss qui simulent des contextes d'audit réels.
         </p>
       </header>
 

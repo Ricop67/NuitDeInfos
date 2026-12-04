@@ -3,10 +3,10 @@ import Link from "next/link";
 
 type SuitDef = { label: string; glyph: string; color: string; code: string };
 const SUITS: SuitDef[] = [
-  { label: "Perceivable",   glyph: "◆", color: "var(--pink)",   code: "1.x" },
-  { label: "Operable",      glyph: "♣", color: "var(--purple)", code: "2.x" },
-  { label: "Understandable",glyph: "♥", color: "#d97706",       code: "3.x" },
-  { label: "Robust",        glyph: "♠", color: "#0f766e",       code: "4.x" },
+  { label: "Perceptible",    glyph: "◆", color: "var(--pink)",   code: "1.x" },
+  { label: "Opérable",       glyph: "♣", color: "var(--purple)", code: "2.x" },
+  { label: "Compréhensible", glyph: "♥", color: "#d97706",       code: "3.x" },
+  { label: "Robuste",        glyph: "♠", color: "#0f766e",       code: "4.x" },
 ];
 
 export default function Home() {
@@ -40,17 +40,17 @@ export default function Home() {
               {" "}à coup de{" "}
               <span className="text-[color:var(--gold)]">chips × mult</span>.
             </h1>
-            <p className="text-base md:text-lg leading-relaxed text-zone-9 max-w-[58ch]">
-              Deck de 52 critères WCAG. Quatre suits = les quatre principes. Hands de poker,
-              Jokers d'a11y, Boss Blinds qui simulent de vrais échecs d'audit. Chaque run te
+            <p className="text-base md:text-lg leading-relaxed max-w-[58ch]" style={{ color: "var(--txt-muted)" }}>
+              Un jeu de 52 critères WCAG. Quatre couleurs = les quatre principes. Mains de poker,
+              Jokers d'a11y, Blinds Boss qui simulent de vrais échecs d'audit. Chaque partie te
               laisse quelque chose à appliquer sur ton prochain projet.
             </p>
             <div className="flex flex-wrap gap-3 items-center">
               <Link href="/salon" className="chip-pink">
                 Démarrer une run <span aria-hidden>→</span>
               </Link>
-              <Link href="/leaderboard" className="chip-purple">
-                Voir le leaderboard
+              <Link href="/musee" className="chip-purple">
+                Entrer par le musée
               </Link>
             </div>
             <p className="text-xs text-zone-6 font-mono tracking-wider">
@@ -107,9 +107,9 @@ export default function Home() {
           </header>
           <ol className="grid gap-6 md:grid-cols-3 list-none counter-reset-step">
             {[
-              { n: "01", t: "Pose ta main", b: "Sélectionne 1 à 5 cartes de ta main de 8. L'app détecte le hand type (paire, suite, couleur…) et affiche chips × mult en live." },
-              { n: "02", t: "Bats le blind", b: "Chaque blind a un score cible. Tu as 4 plays et 3 défausses. Le Boss Blind arrive avec un twist : une faille a11y qui debuff ton deck." },
-              { n: "03", t: "Shop & ante up", b: "Entre blinds, tu achètes des Jokers (axe DevTools, Léonie Watson, Lighthouse Hero…) qui multiplient tes mains. Plus tu montes, plus les cibles sont cruelles." },
+              { n: "01", t: "Pose ta main", b: "Sélectionne 1 à 5 cartes de ta main de 8. L'application détecte la combinaison (paire, suite, couleur…) et affiche jetons × multiplicateur en direct." },
+              { n: "02", t: "Bats le blind", b: "Chaque blind a un score cible. Tu as 4 mains et 3 défausses. Le Blind Boss arrive avec un twist : une faille d'a11y qui pénalise ton jeu." },
+              { n: "03", t: "Boutique et ante suivant", b: "Entre deux blinds, tu achètes des Jokers (axe DevTools, Léonie Watson, Lighthouse Hero…) qui multiplient tes mains. Plus tu montes, plus les cibles sont cruelles." },
             ].map((step) => (
               <li
                 key={step.n}

@@ -5,7 +5,7 @@
 // aria-live="polite" on the verdict region; keyboard: Tab through chips,
 // Enter/Space to submit, R to go to next claim.
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BluffClaim } from "@/lib/ai/fallback";
+import { bluffFallback, type BluffClaim } from "@/lib/ai/fallback";
 import { Sheet } from "@/components/world/Sheet";
 import { MagentaChip } from "@/components/world/MagentaChip";
 import { useWallet } from "@/lib/casino/wallet";
@@ -23,35 +23,35 @@ export function BluffTable() {
   const spend = useWallet((s) => s.spend);
   const balance = useWallet((s) => s.balance);
 
-  const [claims, setClaims] = useState<BluffClaim[]>([]);
+  // Seed with the fallback so the table is immediately playable even when the
+  // IA call hangs. When the API answers, we swap in the real claims.
+  const [claims, setClaims] = useState<BluffClaim[]>(() => bluffFallback(locale));
   const [source, setSource] = useState<"ai" | "fallback" | null>(null);
   const [index, setIndex] = useState(0);
   const [stake, setStake] = useState<number>(3);
   const [bet, setBet] = useState<boolean | null>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>("betting");
   const [error, setError] = useState<string | null>(null);
   const liveRef = useRef<HTMLDivElement | null>(null);
 
   const claim = claims[index];
 
   const load = useCallback(async () => {
-    setPhase("loading");
     setError(null);
     try {
       const res = await fetch("/api/ai/bluff", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ locale, level: "beginner" }),
+        signal: AbortSignal.timeout(8000),
       });
       const data: { claims: BluffClaim[]; source: "ai" | "fallback" } = await res.json();
-      setClaims(data.claims);
+      if (data.claims?.length) setClaims(data.claims);
       setSource(data.source);
       setIndex(0);
       setBet(null);
-      setPhase("betting");
     } catch {
-      setError("Impossible de charger les affirmations.");
-      setPhase("idle");
+      setSource("fallback");
     }
   }, [locale]);
 
@@ -106,18 +106,13 @@ export function BluffTable() {
         <p className="legend text-xs">
           T·03 · BLUFF · CLAIM {claim ? `${index + 1}/${claims.length}` : "—"}
         </p>
-        <AISourceBadge source={source} loading={phase === "loading"} />
+        <AISourceBadge source={source} loading={source === null} />
       </div>
 
       {/* The claim sheet */}
       <Sheet angle={-2} tone="bright" as="article" aria-labelledby="claim-heading">
         <div className="grid gap-5">
           <p className="legend text-[10px] text-zone-3">LE CROUPIER ANNONCE</p>
-          {phase === "loading" && (
-            <p className="font-mono text-sm text-zone-3">
-              CHARGEMENT&nbsp;· les jeux sont faits…
-            </p>
-          )}
           {claim && (
             <h2
               id="claim-heading"
