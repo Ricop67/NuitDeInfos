@@ -29,13 +29,15 @@ export function ScoreMeter({
         <span className="score-x">×</span>
         <span className="score-mult" aria-label={`${mult} mult`}>{mult}</span>
       </div>
+      <p className="legend text-[10px] text-zone-7">SCORE DE LA MAIN SÉLECTIONNÉE</p>
       <p
         className="legend text-2xl text-[color:var(--gold)]"
         aria-live="polite"
-        aria-label={`Score de la main : ${total}`}
+        aria-label={`Score de la main sélectionnée : ${total}`}
       >
-        = {total.toLocaleString("fr-FR")}
+        {handType ? `= ${total.toLocaleString("fr-FR")}` : "—"}
       </p>
+      <p className="legend text-[10px] text-zone-7 mt-2">PROGRESSION DU BLIND</p>
       <div className="h-2 bg-zone-2 overflow-hidden rounded-full border border-zone-3">
         <div
           className="h-full bg-[color:var(--pink)]"
@@ -44,7 +46,7 @@ export function ScoreMeter({
         />
       </div>
       <p className="font-mono text-[11px] text-zone-7 tabular-nums">
-        {current.toLocaleString("fr-FR")} / {target.toLocaleString("fr-FR")} au blind
+        {current.toLocaleString("fr-FR")} / {target.toLocaleString("fr-FR")}
       </p>
     </div>
   );

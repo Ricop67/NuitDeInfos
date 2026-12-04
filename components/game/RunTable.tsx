@@ -9,6 +9,7 @@ import { BlindBadge } from "./BlindGate";
 import { Tutorial, useTutorialAutoOpen } from "./Tutorial";
 import { SimoneCoach } from "./SimoneCoach";
 import { useRun, MAX_PLAYS, MAX_DISCARDS } from "@/lib/game/run";
+import { useI18n } from "@/lib/i18n";
 import { evaluateHand, scoreHand } from "@/lib/game/scoring";
 import { effects } from "@/lib/game/jokers";
 import { twistEffects, minHandSize } from "@/lib/game/blinds";
@@ -18,8 +19,11 @@ import { cn } from "@/lib/utils";
 
 export function RunTable() {
   const s = useRun();
+  const { locale } = useI18n();
   const record = useLeaderboard((l) => l.record);
   const [tutoOpen, closeTuto, openTuto] = useTutorialAutoOpen();
+  const playsLabel = locale === "en" ? "Hands" : "Mains";
+  const discardsLabel = locale === "en" ? "Discards" : "Défausses";
 
   const blind = s.blinds[s.blindIndex];
   const previewScored = useMemo(
@@ -95,10 +99,10 @@ export function RunTable() {
             <span className="text-[color:var(--gold)] tabular-nums">{s.money}</span>
           </span>
           <span className="font-mono text-sm text-zone-9 tabular-nums">
-            Plays {s.playsLeft}/{MAX_PLAYS}
+            {playsLabel} {s.playsLeft}/{MAX_PLAYS}
           </span>
           <span className="font-mono text-sm text-zone-9 tabular-nums">
-            Discards {s.discardsLeft}/{MAX_DISCARDS}
+            {discardsLabel} {s.discardsLeft}/{MAX_DISCARDS}
           </span>
           <button
             type="button"
