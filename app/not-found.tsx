@@ -1,17 +1,15 @@
 // 404 · « Rien ne va plus » · easter egg bonus défi CGI.
-// Une sheet en Zone 0 : toutes les cases hatchées cross, aucun stop delta.
 import { Sheet } from "@/components/world/Sheet";
-import { ZoneRamp } from "@/components/world/ZoneRamp";
 import { MagentaChip } from "@/components/world/MagentaChip";
 
 export default function NotFound() {
   return (
     <section
       id="main"
+      data-table="salon"
       aria-labelledby="nf-heading"
       className="relative isolate min-h-[100svh] w-full overflow-hidden px-4 py-20 flex items-center justify-center"
     >
-      <ZoneRamp orientation="h" />
       <div className="relative z-10 w-full max-w-[56ch]">
         <Sheet angle={-3} as="article" aria-labelledby="nf-heading">
           <div className="grid gap-5">
