@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LangToggle } from "./LangToggle";
@@ -18,12 +19,13 @@ const nav = [
 
 export function AppHeader() {
   const path = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header
       role="banner"
       className="relative z-30 w-full bg-zone-0 text-zone-10 border-b border-zone-2"
     >
-      <div className="mx-auto max-w-[1200px] px-4 md:px-6 py-3 flex items-center justify-between gap-6">
+      <div className="mx-auto max-w-[1200px] px-4 md:px-6 py-3 flex items-center justify-between gap-4">
         <Link
           href="/"
           className="legend text-[13px] tracking-[0.14em] text-zone-10 focus-visible:outline-none"
@@ -31,11 +33,25 @@ export function AppHeader() {
           A11Y&nbsp;CLUB
           <span
             aria-hidden
-            className="ml-2 font-mono text-[10px] tracking-wider text-zone-6"
+            className="ml-2 font-mono text-[10px] tracking-wider"
+            style={{ color: "var(--txt-muted)" }}
           >
             REC&nbsp;2026-12
           </span>
         </Link>
+
+        {/* Mobile menu button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav"
+          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          className="md:hidden px-3 py-2 border font-mono text-[11px] uppercase tracking-wider"
+          style={{ borderColor: "var(--txt-muted)", color: "var(--zone-10)" }}
+        >
+          {menuOpen ? "✕" : "≡"}&nbsp;Menu
+        </button>
 
         <nav aria-label="Tables" className="hidden md:flex items-center gap-1">
           {nav.map((n) => {
@@ -66,11 +82,48 @@ export function AppHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-4">
           <WalletChip />
           <LangToggle />
         </div>
       </div>
+
+      {/* Mobile drawer */}
+      {menuOpen && (
+        <div
+          id="mobile-nav"
+          className="md:hidden border-t border-zone-2 bg-zone-0"
+        >
+          <nav aria-label="Tables" className="grid gap-1 p-3">
+            {nav.map((n) => {
+              const active = path === n.href || path?.startsWith(`${n.href}/`);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  onClick={() => setMenuOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className="flex items-center gap-2 px-3 py-2 font-mono text-[12px] uppercase tracking-wider"
+                  style={active ? { background: "var(--accent-bg)", color: "#fff" } : { color: "var(--zone-10)" }}
+                >
+                  <span
+                    aria-hidden
+                    className="font-normal"
+                    style={active ? { color: "rgba(255,255,255,0.9)" } : { color: "var(--txt-muted)" }}
+                  >
+                    {n.code}
+                  </span>
+                  {n.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="flex items-center justify-between gap-4 p-3 border-t border-zone-2">
+            <WalletChip />
+            <LangToggle />
+          </div>
+        </div>
+      )}
     </header>
   );
 }

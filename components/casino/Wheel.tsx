@@ -137,17 +137,22 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
   const spin = () => {
     if (phase === "spinning") return;
     if (!slices.length) return;
+    const reduce =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pick = weightedSample(slices);
     const pickIdx = slices.indexOf(pick);
     const targetCenter = spans[pickIdx].center;
-    const final = 4 * 360 + (360 - targetCenter);
+    // Reduced motion: no multi-turn spin, we jump the wheel to the result and
+    // only keep the pointer highlight + aria-live announcement.
+    const final = reduce ? 360 - targetCenter : 4 * 360 + (360 - targetCenter);
     setPhase("spinning");
     setWinner(pickIdx);
     setRotation(final);
     window.setTimeout(() => {
       setPhase("revealed");
       earn(1, `ROUE · ${pick.label}`);
-    }, 2400);
+    }, reduce ? 50 : 2400);
   };
 
   useEffect(() => {
@@ -201,6 +206,7 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
           >
             <circle cx="200" cy="200" r="190" fill="var(--zone-0)" />
             <g
+              className="wheel-rot"
               style={{
                 transformOrigin: "200px 200px",
                 transform: `rotate(${rotation}deg)`,
@@ -239,6 +245,20 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
                 );
               })}
             </g>
+            {/* Halo on reveal */}
+            {phase === "revealed" && winner !== null && (
+              <circle
+                key={`halo-${winner}`}
+                className="wheel-winner-halo"
+                cx="200"
+                cy="200"
+                r="190"
+                fill="none"
+                stroke="var(--accent-magenta)"
+                strokeWidth="3"
+                aria-hidden
+              />
+            )}
             <polygon
               points="200,6 188,32 212,32"
               fill="var(--accent-magenta)"

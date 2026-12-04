@@ -26,8 +26,10 @@ export function RecommandationClient() {
 
   const [recs, setRecs] = useState<Recommendation[]>([]);
   const [source, setSource] = useState<"ai" | "fallback" | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const res = await fetch("/api/ai/recommandation", {
         method: "POST",
@@ -40,6 +42,8 @@ export function RecommandationClient() {
       setSource(data.source);
     } catch {
       setSource("fallback");
+    } finally {
+      setLoading(false);
     }
   }, [locale, errors, seen]);
 
@@ -94,33 +98,55 @@ export function RecommandationClient() {
       )}
 
       <ol className="grid gap-4 list-none">
+        {loading && recs.length === 0 && Array.from({ length: 3 }).map((_, i) => (
+          <li
+            key={`sk-${i}`}
+            aria-hidden
+            className="panel-blur rounded-lg p-5 grid gap-3"
+          >
+            <div className="h-5 w-40 rounded reco-shimmer" />
+            <div className="h-4 w-full rounded reco-shimmer" />
+            <div className="h-4 w-2/3 rounded reco-shimmer" />
+            <div className="h-9 w-56 rounded reco-shimmer mt-1" />
+          </li>
+        ))}
         {recs.map((r, i) => (
           <li
             key={r.topic}
-            className="panel-blur rounded-lg p-5 grid gap-3"
+            className="panel-blur rounded-lg p-5 grid grid-cols-[auto_1fr] gap-x-5 gap-y-3 reco-enter"
+            style={{ animationDelay: `${i * 90}ms` }}
             aria-labelledby={`reco-${i}-label`}
           >
-            <div className="flex items-baseline justify-between gap-3 flex-wrap">
-              <p
-                id={`reco-${i}-label`}
-                className="legend text-base text-zone-10"
-              >
-                {i + 1}. {r.label}
-              </p>
-              <code
-                className="font-mono text-[11px] tabular-nums"
-                style={{ color: "var(--pink)" }}
-              >
-                {r.wcag}
-              </code>
+            <div
+              aria-hidden
+              className="legend text-[2.4rem] leading-none tabular-nums self-start"
+              style={{ color: "var(--pink)" }}
+            >
+              {String(i + 1).padStart(2, "0")}
             </div>
-            <p className="text-[14px] leading-[1.5]" style={{ color: "var(--txt-muted)" }}>
-              {r.why}
-            </p>
-            <div>
-              <Link href={r.href} className="chip-pink">
-                {r.action} <span aria-hidden>→</span>
-              </Link>
+            <div className="grid gap-3 min-w-0">
+              <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                <p
+                  id={`reco-${i}-label`}
+                  className="legend text-base text-zone-10"
+                >
+                  {r.label}
+                </p>
+                <code
+                  className="font-mono text-[11px] tabular-nums"
+                  style={{ color: "var(--pink)" }}
+                >
+                  {r.wcag}
+                </code>
+              </div>
+              <p className="text-[14px] leading-[1.5]" style={{ color: "var(--txt-muted)" }}>
+                {r.why}
+              </p>
+              <div>
+                <Link href={r.href} className="chip-pink">
+                  {r.action} <span aria-hidden>→</span>
+                </Link>
+              </div>
             </div>
           </li>
         ))}

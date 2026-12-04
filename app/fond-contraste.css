@@ -1,6 +1,15 @@
 /* Per-table solid backgrounds. Guarantees WCAG AA contrast for body text
    on every surface. Used via <main data-table="salon|roue|cartes|bluff">. */
 
+/* Global contrast floor: everywhere we used .text-zone-6 or .text-zone-7 for
+   "muted body text" the ratio could dip under AA on the darker felts. Map
+   both Tailwind utilities to --txt-muted (#b9acd8) which is AA on every
+   felt we ship. Hover states keep their own specificity. */
+.text-zone-6,
+.text-zone-7 {
+  color: var(--txt-muted);
+}
+
 :root {
   --txt-muted:  #b9acd8;   /* muted body text — always on dark felt */
   --txt-strong: #f3eefa;   /* strong body text */

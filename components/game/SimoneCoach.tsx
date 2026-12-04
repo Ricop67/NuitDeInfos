@@ -3,7 +3,12 @@
 // Simone — the croupier coach that lives on the Salon. She reacts to game
 // events (hand played, blind beaten, run lost) by asking /api/ai/croupier
 // for a single in-character line, surfaced in a polite aria-live panel.
-// This is what makes Claude visible in the main game loop.
+//
+// Behaviour note (UX fix): we never cancel an in-flight line and we never
+// replace a freshly-shown one in under 4 seconds — otherwise the player
+// sees Simone speak over herself on fast sequences (hand played + blind
+// beaten in 500 ms). Events that arrive during a cooldown go into a tiny
+// queue; the next one is shown when the previous has had time to be read.
 import { useEffect, useRef, useState } from "react";
 import { useRun, MAX_PLAYS } from "@/lib/game/run";
 import { useI18n } from "@/lib/i18n";
@@ -11,6 +16,10 @@ import { PixelPortrait } from "@/components/casino/characters/PixelPortrait";
 import { CHARACTERS } from "@/data/characters";
 import { AISourceBadge } from "@/components/a11y/AISourceBadge";
 import type { Phase } from "@/data/characters";
+
+const MIN_VISIBLE_MS = 4000;
+
+type Pending = { phase: Phase; context: Record<string, number | undefined> };
 
 type CoachState = {
   line: string;
@@ -25,29 +34,80 @@ export function SimoneCoach() {
   const [state, setState] = useState<CoachState>({ line: "", source: null, loading: false });
   const prevPlaysLeft = useRef(s.playsLeft);
   const prevPhase = useRef(s.phase);
-  const inflight = useRef<AbortController | null>(null);
 
-  // Ask Simone for a line matching the current game moment.
-  const ask = (phase: Phase, context: Record<string, number | undefined>) => {
-    inflight.current?.abort();
-    const ctrl = new AbortController();
-    inflight.current = ctrl;
+  // Queue machinery — one in-flight, one pending.
+  const inflight = useRef<boolean>(false);
+  const pending = useRef<Pending | null>(null);
+  const lastShownAt = useRef<number>(0);
+  const cooldownTimer = useRef<number | null>(null);
+
+  const requestLine = (p: Pending) => {
+    inflight.current = true;
     setState((st) => ({ ...st, loading: true }));
     fetch("/api/ai/croupier", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ characterId: "simone", phase, locale, context }),
-      signal: ctrl.signal,
+      body: JSON.stringify({
+        characterId: "simone",
+        phase: p.phase,
+        locale,
+        context: p.context,
+      }),
     })
       .then((r) => r.json())
       .then((data: { line: string; source: "ai" | "fallback" }) => {
         setState({ line: data.line, source: data.source, loading: false });
+        lastShownAt.current = Date.now();
       })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setState({ line: "", source: "fallback", loading: false });
+      .catch(() => {
+        setState((st) => ({ ...st, source: "fallback", loading: false }));
+        lastShownAt.current = Date.now();
+      })
+      .finally(() => {
+        inflight.current = false;
+        maybeDrainPending();
       });
   };
+
+  const maybeDrainPending = () => {
+    if (inflight.current) return;
+    const next = pending.current;
+    if (!next) return;
+    const elapsed = Date.now() - lastShownAt.current;
+    const wait = Math.max(0, MIN_VISIBLE_MS - elapsed);
+    if (wait === 0) {
+      pending.current = null;
+      requestLine(next);
+    } else if (cooldownTimer.current == null) {
+      cooldownTimer.current = window.setTimeout(() => {
+        cooldownTimer.current = null;
+        maybeDrainPending();
+      }, wait);
+    }
+  };
+
+  const ask = (phase: Phase, context: Record<string, number | undefined>) => {
+    const req: Pending = { phase, context };
+    if (inflight.current) {
+      // Keep only the latest pending — a fresher event is more relevant.
+      pending.current = req;
+      return;
+    }
+    const elapsed = Date.now() - lastShownAt.current;
+    if (lastShownAt.current > 0 && elapsed < MIN_VISIBLE_MS) {
+      pending.current = req;
+      maybeDrainPending();
+      return;
+    }
+    requestLine(req);
+  };
+
+  // Cleanup the cooldown timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (cooldownTimer.current != null) window.clearTimeout(cooldownTimer.current);
+    };
+  }, []);
 
   // Greet when a run starts (phase enters "playing" from "intro").
   useEffect(() => {
@@ -88,23 +148,30 @@ export function SimoneCoach() {
       <div className="shrink-0" aria-hidden>
         <PixelPortrait sheet={simone.sheet} size={56} speaking={state.loading} />
       </div>
-      <div className="grid gap-2">
+      <div className="grid gap-2 min-w-0">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <p id="simone-label" className="legend text-xs text-zone-10">
-            {name} <span className="text-zone-7 font-normal normal-case tracking-normal">· {title}</span>
+            {name}{" "}
+            <span className="font-normal normal-case tracking-normal" style={{ color: "var(--txt-muted)" }}>
+              · {title}
+            </span>
           </p>
           <AISourceBadge source={state.source} loading={state.loading} />
         </div>
         <p
           role="status"
           aria-live="polite"
+          aria-atomic="true"
           className="text-[15px] leading-[1.5] text-zone-10 min-h-[1.5em] text-balance"
         >
           {state.loading && !state.line
-            ? locale === "en" ? "Simone is reading the table…" : "Simone lit la table…"
-            : state.line || (locale === "en"
-              ? "Play a hand — I'll read the odds for you."
-              : "Joue une main — je te lis les cotes.")}
+            ? locale === "en"
+              ? "Simone is reading the table…"
+              : "Simone lit la table…"
+            : state.line ||
+              (locale === "en"
+                ? "Play a hand — I'll read the odds for you."
+                : "Joue une main — je te lis les cotes.")}
         </p>
       </div>
     </aside>

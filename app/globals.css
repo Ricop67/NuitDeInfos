@@ -371,6 +371,48 @@ a {
 .blind-big   { color: var(--gold); }
 .blind-boss  { color: var(--pink); background: rgba(239, 28, 79, 0.08); }
 
+/* ── Wheel: landed state halo so the winner reads instantly ─────────── */
+.wheel-winner-halo {
+  transform-origin: center;
+  animation: wheel-halo 1200ms ease-out 1 both;
+}
+@keyframes wheel-halo {
+  0%   { opacity: 0.0; transform: scale(0.96); }
+  40%  { opacity: 0.9; transform: scale(1.04); }
+  100% { opacity: 0.0; transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wheel-winner-halo { animation: none !important; opacity: 0.5; }
+}
+
+/* ── Recommandation list: skeleton shimmer + staggered enter ─────────── */
+.reco-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(185, 172, 216, 0.08) 0%,
+    rgba(185, 172, 216, 0.22) 40%,
+    rgba(185, 172, 216, 0.08) 80%
+  );
+  background-size: 200% 100%;
+  animation: reco-shimmer 1200ms linear infinite;
+}
+@keyframes reco-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.reco-enter {
+  opacity: 0;
+  transform: translateY(6px);
+  animation: reco-enter 420ms cubic-bezier(0.22, 0.75, 0.18, 1) forwards;
+}
+@keyframes reco-enter {
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reco-shimmer { animation: none !important; background: rgba(185, 172, 216, 0.12); }
+  .reco-enter { animation: none !important; opacity: 1; transform: none; }
+}
+
 /* ── Konami jackpot ──────────────────────────────────────────────────── */
 @keyframes jackpot-fall {
   0%   { transform: translateY(0) rotate(0); opacity: 1; }
@@ -387,6 +429,10 @@ a {
   }
   .sheet { transform: none !important; }
   .play-card[data-selected="true"] { transform: none; }
+  /* Wheel: no multi-turn rotation, just the final angle. */
+  .wheel-rot { transition: none !important; }
+  /* Simone portrait: no breathing/tilt animation. */
+  .pixel-portrait, .pixel-portrait.speaking { animation: none !important; }
 }
 
 /* Skip-link visible on focus only. */
