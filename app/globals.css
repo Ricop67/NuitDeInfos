@@ -371,6 +371,32 @@ a {
 .blind-big   { color: var(--gold); }
 .blind-boss  { color: var(--pink); background: rgba(239, 28, 79, 0.08); }
 
+/* ── Loading dots · pink, staggered ─────────────────────────────────── */
+.loading-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: flex-end;
+  line-height: 1;
+  margin-left: 0.15em;
+}
+.loading-dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 9999px;
+  background: var(--accent-magenta);
+  display: inline-block;
+  animation: loading-bounce 1200ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.loading-dot:nth-child(2) { animation-delay: 160ms; }
+.loading-dot:nth-child(3) { animation-delay: 320ms; }
+@keyframes loading-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+  30%          { transform: translateY(-0.35em); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dot { animation: none !important; opacity: 1; }
+}
+
 /* ── Page transition — ease-in-out fade + lift on route change ───────── */
 .page-transition {
   animation: page-enter 420ms cubic-bezier(0.22, 0.75, 0.18, 1) both;
