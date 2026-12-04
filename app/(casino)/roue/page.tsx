@@ -21,7 +21,8 @@ export default function RouePage() {
         <p className="text-[15px] leading-[1.55] max-w-[62ch]" style={{ color: "var(--txt-muted)" }}>
           L'IA pondère les sujets selon vos vraies erreurs au Bluff et à l'Audit Flash — et selon les
           sujets que vous n'avez jamais abordés. Un tour tire le prochain défi et vous y envoie
-          directement : une main de Bluff, une carte à retourner, ou une salle du musée à visiter.
+          directement : une main de Bluff, une carte à retourner, ou la page Recommandation pour la
+          liste complète.
         </p>
       </header>
 

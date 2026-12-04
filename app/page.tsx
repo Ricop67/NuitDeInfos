@@ -49,8 +49,8 @@ export default function Home() {
               <Link href="/salon" className="chip-pink">
                 Démarrer une run <span aria-hidden>→</span>
               </Link>
-              <Link href="/musee" className="chip-purple">
-                Entrer par le musée
+              <Link href="/recommandation" className="chip-purple">
+                Mes recommandations
               </Link>
             </div>
             <p className="text-xs text-zone-6 font-mono tracking-wider">

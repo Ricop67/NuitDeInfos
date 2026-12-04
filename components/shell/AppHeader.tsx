@@ -7,11 +7,11 @@ import { WalletChip } from "./WalletChip";
 import { cn } from "@/lib/utils";
 
 const nav = [
-  { href: "/musee", label: "MUSÉE", code: "M" },
   { href: "/salon", label: "JOUER", code: "T·00" },
   { href: "/roue", label: "ROUE", code: "T·01" },
   { href: "/cartes", label: "CARTES", code: "T·02" },
   { href: "/bluff", label: "BLUFF", code: "T·03" },
+  { href: "/recommandation", label: "RECOMMANDATION", code: "T·05" },
   { href: "/wallet", label: "CAISSE", code: "T·04" },
   { href: "/leaderboard", label: "SCORES", code: "LB" },
 ];

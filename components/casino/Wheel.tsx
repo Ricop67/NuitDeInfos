@@ -357,11 +357,11 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
                   {locale === "en" ? defi.en : defi.fr} <span aria-hidden>→</span>
                 </Link>
                 <Link
-                  href="/musee"
+                  href="/recommandation"
                   className="font-mono text-[12px] uppercase tracking-wider self-center"
                   style={{ color: "var(--txt-muted)" }}
                 >
-                  {locale === "en" ? "or back to the museum" : "ou retour au musée"} <span aria-hidden>↗</span>
+                  {locale === "en" ? "or see all my recommendations" : "ou voir toutes mes recommandations"} <span aria-hidden>↗</span>
                 </Link>
               </div>
             ) : (
