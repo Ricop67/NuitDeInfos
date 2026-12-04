@@ -28,8 +28,8 @@ export default function Home() {
         />
         <div className="mx-auto max-w-[1100px] grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-center">
           <div className="grid gap-6">
-            <p className="legend text-xs text-zone-7">
-              A11Y&nbsp;CLUB · DÉFI CGI NUIT DE L'INFO 2026
+            <p className="legend text-xs" style={{ color: "var(--txt-muted)" }}>
+              SALLE DU MUSÉE DES RÉUSSITES 2006–2046 · DÉFI CGI NUIT DE L&apos;INFO 2026
             </p>
             <h1
               id="hero-heading"
@@ -49,8 +49,8 @@ export default function Home() {
               <Link href="/salon" className="chip-pink">
                 Démarrer une run <span aria-hidden>→</span>
               </Link>
-              <Link href="/recommandation" className="chip-purple">
-                Mes recommandations
+              <Link href="/musee" className="chip-purple">
+                Entrer par le musée
               </Link>
             </div>
             <p className="text-xs text-zone-6 font-mono tracking-wider">

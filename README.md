@@ -9,11 +9,16 @@
 
 ## Défi CGI — Guide pour le jury (lecture : 3 min)
 
-### Où se trouve la fonctionnalité casino + IA
+### Projet principal + intégration du défi casino
 
-**L'application entière EST la fonctionnalité.** Le brief liste explicitement *« Un système de TCG sur le thème du contenu du site »* et *« Un système de jetons qui récompense l'engagement ou l'apprentissage »* comme pistes. On fait les deux, intégrés en un seul jeu de deckbuilder cohérent, pas 4 gadgets posés à côté.
+Notre projet principal pour la Nuit de l'Info 2026 est **Le Musée des Réussites de l'Humanité 2006–2046** (sujet national). A11y Club est la **salle « web ouvert à toutes et tous »** de ce musée : la seule exposition où l'on apprend l'accessibilité en jouant.
 
-Point d'entrée principal : [`/salon`](https://a11y-club.vercel.app/salon) → bouton **Démarrer une run**. Un tutoriel de 4 panneaux s'ouvre automatiquement au premier accès.
+Le défi CGI « All in sur l'expérience utilisateur » est intégré ici : **l'exposition interactive EST la mécanique casino**. Le brief CGI liste *« Un système de TCG sur le thème du contenu du site »*, *« Un système de jetons qui récompense l'engagement »*, *« Une IA qui bluffe, conseille »*, *« Une roue qui personnalise »*. On réalise les quatre, intégrés en un seul deckbuilder pédagogique cohérent.
+
+Points d'entrée recommandés pour le jury :
+1. [`/musee`](https://a11y-club.vercel.app/musee) — frise WCAG 2008 → 2046 qui situe le Club dans le musée
+2. [`/salon`](https://a11y-club.vercel.app/salon) — le jeu principal, bouton **Démarrer une run** (tutoriel 4 panneaux auto)
+3. [`/recommandation`](https://a11y-club.vercel.app/recommandation) — octogone de compétences + 3 prochains sujets WCAG classés par l'IA
 
 ### Mécanique casino retenue et sa valeur
 
