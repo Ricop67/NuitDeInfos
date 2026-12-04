@@ -371,6 +371,25 @@ a {
 .blind-big   { color: var(--gold); }
 .blind-boss  { color: var(--pink); background: rgba(239, 28, 79, 0.08); }
 
+/* ── Page transition — ease-in-out fade + lift on route change ───────── */
+.page-transition {
+  animation: page-enter 420ms cubic-bezier(0.22, 0.75, 0.18, 1) both;
+  will-change: opacity, transform;
+}
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: page-enter-reduced 180ms linear both;
+  }
+  @keyframes page-enter-reduced {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}
+
 /* ── Wheel: landed state halo so the winner reads instantly ─────────── */
 .wheel-winner-halo {
   transform-origin: center;
