@@ -32,7 +32,42 @@
   },
   "cards": {
     "flip": "Retourner la carte",
-    "flipped": "Carte retournée :"
+    "flipped": "Carte retournée :",
+    "modeReveal": "Révéler",
+    "modeFlash": "Audit Flash",
+    "modeLabel": "Mode de table"
+  },
+  "audit": {
+    "howTo": "Un composant va s'afficher 3 secondes. Mémorisez-le. Ensuite, misez vos jetons sur les violations WCAG que vous pensez y trouver. Pari combiné = gains multipliés, mais une erreur = tout perdu.",
+    "stake": "Mise",
+    "balance": "Solde : {n}",
+    "deal": "Donner",
+    "dealing": "Distribution…",
+    "hintKeys": "Clavier : ↑/↓ ajuster la mise · Entrée distribuer · Durant le pari 1–4 pour choisir les cartes, Entrée verrouiller, Échap se coucher.",
+    "phaseStake": "Mise",
+    "phaseReveal": "Observation",
+    "phasePicking": "Pari",
+    "phaseResolved": "Résolution",
+    "componentLabel": "Composant à auditer · thème : {theme}",
+    "reveal": "Mémorisez le composant. Le temps est limité.",
+    "revealSr": "Temps étendu actif (mode mouvement réduit). Prenez le temps de lire la description.",
+    "potential": "Gain potentiel : {n} jetons ({count} carte(s) sélectionnée(s))",
+    "pickHint": "choisir les violations",
+    "audioOn": "Activer la voix du croupier",
+    "audioOff": "Couper la voix du croupier",
+    "fold": "Se coucher (–50%)",
+    "lock": "Verrouiller",
+    "youWin": "Gagné",
+    "youLose": "Perdu",
+    "resultWin": "+{n} jetons. Toutes vos cartes étaient de vraies violations.",
+    "resultLose": "Mise perdue. Au moins une des cartes choisies n'était pas une vraie violation.",
+    "resultFold": "Vous vous couchez. Remboursement : {n} jetons.",
+    "next": "Prochaine manche",
+    "stakeReason": "Mise Audit Flash",
+    "winReason": "Gain Audit Flash",
+    "foldReason": "Remboursement couché",
+    "notEnough": "Solde insuffisant pour cette mise.",
+    "loadError": "Impossible de charger la manche."
   },
   "bluff": {
     "bet": {

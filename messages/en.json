@@ -32,7 +32,42 @@
   },
   "cards": {
     "flip": "Flip the card",
-    "flipped": "Card flipped:"
+    "flipped": "Card flipped:",
+    "modeReveal": "Reveal",
+    "modeFlash": "Audit Flash",
+    "modeLabel": "Table mode"
+  },
+  "audit": {
+    "howTo": "A component will be shown for 3 seconds. Memorize it. Then stake your tokens on the WCAG violations you think it contains. Combined bet = multiplied winnings, but one wrong card = you lose it all.",
+    "stake": "Stake",
+    "balance": "Balance: {n}",
+    "deal": "Deal",
+    "dealing": "Dealing…",
+    "hintKeys": "Keyboard: ↑/↓ adjust stake · Enter to deal · During betting 1–4 to pick cards, Enter to lock, Esc to fold.",
+    "phaseStake": "Stake",
+    "phaseReveal": "Watch",
+    "phasePicking": "Bet",
+    "phaseResolved": "Result",
+    "componentLabel": "Component to audit · theme: {theme}",
+    "reveal": "Memorize the component. Time is limited.",
+    "revealSr": "Extended time on (reduced motion mode). Take the time to read the description.",
+    "potential": "Potential payout: {n} tokens ({count} card(s) selected)",
+    "pickHint": "pick the violations",
+    "audioOn": "Enable dealer voice",
+    "audioOff": "Mute dealer voice",
+    "fold": "Fold (–50%)",
+    "lock": "Lock in",
+    "youWin": "Won",
+    "youLose": "Lost",
+    "resultWin": "+{n} tokens. All your cards were real violations.",
+    "resultLose": "Stake lost. At least one card you picked wasn't a real violation.",
+    "resultFold": "You folded. Refund: {n} tokens.",
+    "next": "Next round",
+    "stakeReason": "Audit Flash stake",
+    "winReason": "Audit Flash win",
+    "foldReason": "Fold refund",
+    "notEnough": "Not enough tokens for this stake.",
+    "loadError": "Could not load the round."
   },
   "bluff": {
     "bet": {

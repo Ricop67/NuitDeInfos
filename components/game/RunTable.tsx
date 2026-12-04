@@ -112,7 +112,7 @@ export function RunTable() {
 
       {/* Score + jokers */}
       <div className="grid gap-5 lg:grid-cols-[320px_1fr] items-start">
-        <div className="bg-zone-1 border border-zone-3 rounded-lg p-4">
+        <div className="panel-blur rounded-lg p-4">
           <ScoreMeter
             handType={previewScored?.type ?? null}
             breakdown={previewBreakdown}
@@ -215,7 +215,7 @@ function CashoutPanel() {
     <section
       role="status"
       aria-live="polite"
-      className="mt-4 p-6 bg-zone-1 border-2 border-[color:var(--gold)] rounded-lg grid gap-3 text-center"
+      className="mt-4 p-6 panel-blur !border-2 !border-[color:var(--gold)] rounded-lg grid gap-3 text-center"
     >
       <p className="legend text-xs text-[color:var(--gold)]">BLIND BATTU</p>
       <h3 className="legend text-2xl text-zone-10">{blind.name} — {s.scoreThisBlind.toLocaleString("fr-FR")}</h3>
@@ -239,7 +239,7 @@ function DefeatPanel() {
     <section
       role="status"
       aria-live="polite"
-      className="mt-4 p-8 bg-zone-1 border-2 border-[color:var(--pink)] rounded-lg grid gap-4 text-center"
+      className="mt-4 p-8 panel-blur-boss rounded-lg grid gap-4 text-center"
     >
       <p className="legend text-xs text-[color:var(--pink)]">RUN TERMINÉE · ANTE {s.ante}</p>
       <h3 className="legend text-3xl text-zone-10">{blind.name}</h3>
@@ -248,7 +248,7 @@ function DefeatPanel() {
         {" "}· Objectif : <span className="font-mono">{blind.target.toLocaleString("fr-FR")}</span>
       </p>
       {blind.twist && (
-        <div className="mx-auto max-w-[60ch] p-4 bg-zone-0 border border-[color:var(--pink)]/40 rounded-md grid gap-2 text-left">
+        <div className="mx-auto max-w-[60ch] p-4 panel-blur !border-[color:var(--pink)]/40 rounded-md grid gap-2 text-left">
           <p className="legend text-[11px] text-[color:var(--pink)]">LEÇON WCAG</p>
           <p className="text-sm text-zone-9 leading-relaxed">{blind.twist.teaching}</p>
         </div>
@@ -270,7 +270,7 @@ function ShopPanel() {
   return (
     <section
       aria-label="Shop"
-      className="mt-4 p-6 bg-zone-1 border border-zone-4 rounded-lg grid gap-5"
+      className="mt-4 p-6 panel-blur rounded-lg grid gap-5"
     >
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <p className="legend text-sm text-zone-10">SHOP · Ante {s.ante + 1} se prépare</p>

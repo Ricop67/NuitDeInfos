@@ -49,9 +49,12 @@ export function AppHeader() {
                     ? "text-zone-0"
                     : "text-zone-7 hover:text-zone-10",
                 )}
-                style={active ? { background: "var(--pink)", color: "var(--zone-10)" } : undefined}
+                style={active ? { background: "var(--accent-bg)", color: "#ffffff" } : undefined}
               >
-                <span aria-hidden className="text-zone-6 mr-1.5 font-normal">
+                <span
+                  aria-hidden
+                  className={cn("mr-1.5 font-normal", active ? "text-white/90" : "text-zone-6")}
+                >
                   {n.code}
                 </span>
                 {n.label}

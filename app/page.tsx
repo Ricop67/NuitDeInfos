@@ -113,7 +113,7 @@ export default function Home() {
             ].map((step) => (
               <li
                 key={step.n}
-                className="grid gap-3 p-5 bg-zone-0 border border-zone-3 rounded-lg"
+                className="grid gap-3 p-5 rounded-lg panel-blur"
               >
                 <p className="legend text-xs text-[color:var(--pink)]">{step.n}</p>
                 <p className="legend text-lg text-zone-10">{step.t}</p>

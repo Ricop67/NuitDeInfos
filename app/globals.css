@@ -406,3 +406,60 @@ a {
   transition: transform 180ms ease-out;
 }
 .skip-link:focus-visible { transform: translateY(0); }
+
+/* ── Blur panels (frosted surface over the felt) ─────────────────────── */
+.panel-blur {
+  background-color: rgba(20, 13, 32, 0.55);  /* zone-1 @ 55% */
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  border: 1px solid rgba(106, 79, 160, 0.35); /* zone-6 @ 35% */
+}
+.panel-blur-strong {
+  background-color: rgba(11, 7, 18, 0.72);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgba(150, 128, 196, 0.25);
+}
+.panel-blur-boss {
+  background-color: rgba(239, 28, 79, 0.08);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(239, 28, 79, 0.55);
+  box-shadow: 0 0 40px -10px rgba(239, 28, 79, 0.35);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .panel-blur, .panel-blur-strong, .panel-blur-boss {
+    background-color: var(--zone-1);
+  }
+}
+
+/* ── PixelPortrait animations ────────────────────────────────────────── */
+.pixel-portrait {
+  display: inline-block;
+  transform-origin: 50% 80%;
+  animation: portrait-breathe 4s ease-in-out infinite;
+}
+.pixel-portrait.speaking {
+  animation:
+    portrait-breathe 4s ease-in-out infinite,
+    portrait-tilt 480ms ease-in-out infinite alternate;
+}
+.px-eye {
+  transform-origin: center;
+  animation: px-blink 5s steps(1, end) infinite;
+}
+/* Second eye offset so blinks sync but drift feels organic. */
+.pixel-portrait:nth-of-type(2n) .px-eye { animation-delay: 1.3s; }
+
+@keyframes portrait-breathe {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50%      { transform: scaleY(0.985) translateY(0.5px); }
+}
+@keyframes portrait-tilt {
+  0%   { transform: rotate(-0.6deg); }
+  100% { transform: rotate(0.6deg); }
+}
+@keyframes px-blink {
+  0%, 94%, 100% { fill-opacity: 1; }
+  96%, 98%      { fill-opacity: 0; }
+}

@@ -5,6 +5,7 @@ import { AppHeader } from "@/components/shell/AppHeader";
 import { ResponsibleFoot } from "@/components/shell/ResponsibleFoot";
 import { GlobalEffects } from "@/components/shell/GlobalEffects";
 import "./globals.css";
+import "./fond-contraste.css";
 
 const oswald = Oswald({
   variable: "--font-oswald",

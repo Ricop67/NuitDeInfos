@@ -1,0 +1,45 @@
+/* Per-table solid backgrounds. Guarantees WCAG AA contrast for body text
+   on every surface. Used via <main data-table="salon|roue|cartes|bluff">. */
+
+:root {
+  --txt-muted:  #b9acd8;   /* muted body text — always on dark felt */
+  --txt-strong: #f3eefa;   /* strong body text */
+  --accent-bg:  #ef1c4f;   /* nav active + chip background */
+  --card-ink:   #0b0712;   /* dark text on pale card paper */
+  --card-red:   #c8102e;   /* ♥ ♦ on pale cards — AA compliant */
+  --felt-salon: #1a0f2b;   /* violet felt — the Balatro table */
+  --felt-roue:  #0d2a2e;   /* deep teal — wheel of fortune */
+  --felt-cartes:#1a1230;   /* violet-indigo — cards room */
+  --felt-bluff: #2a0f1a;   /* oxblood — bluff lounge */
+}
+
+[data-table] {
+  position: relative;
+  isolation: isolate;
+}
+[data-table]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  background: var(--felt-salon);
+  pointer-events: none;
+}
+[data-table="salon"]::before  { background: var(--felt-salon); }
+[data-table="roue"]::before   { background: var(--felt-roue); }
+[data-table="cartes"]::before { background: var(--felt-cartes); }
+[data-table="bluff"]::before  { background: var(--felt-bluff); }
+
+/* Vignette for depth without hurting contrast. */
+[data-table]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -9;
+  background:
+    radial-gradient(ellipse at center,
+      transparent 0%,
+      transparent 55%,
+      rgba(0, 0, 0, 0.35) 100%);
+  pointer-events: none;
+}

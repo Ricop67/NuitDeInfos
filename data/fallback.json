@@ -164,5 +164,167 @@
         "source": "WCAG 2.3.3 Animation from Interactions"
       }
     ]
+  },
+  "auditFlash": {
+    "fr": [
+      {
+        "component": {
+          "theme": "contrast",
+          "html": "<button style=\"background:#FFB366;color:#D9D9D9;border:none;padding:10px 18px;font:600 14px system-ui;border-radius:6px\">Acheter maintenant</button>",
+          "description_sr": "Bouton d'action principale « Acheter maintenant ». Fond orange pâle (#FFB366), texte gris clair (#D9D9D9), environ 14px, padding généreux, coins légèrement arrondis. Aucun contour de focus déclaré. Pas d'attribut aria explicite."
+        },
+        "cards": [
+          { "wcag": "1.4.3", "label": "Contraste texte insuffisant", "is_true": true, "odds": 1.3, "explanation": "Ratio #D9D9D9 sur #FFB366 ≈ 1.6:1, bien en dessous du 4.5:1 requis en AA." },
+          { "wcag": "2.4.7", "label": "Indicateur de focus absent", "is_true": true, "odds": 2.2, "explanation": "Aucun style :focus-visible déclaré — le focus clavier devient invisible." },
+          { "wcag": "1.1.1", "label": "Image sans attribut alt", "is_true": false, "odds": 1.4, "explanation": "Il n'y a pas d'image dans ce composant, leurre évident." },
+          { "wcag": "4.1.2", "label": "Rôle ARIA incorrect", "is_true": false, "odds": 2.0, "explanation": "C'est un vrai <button>, le rôle natif est correct — leurre crédible." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "form",
+          "html": "<div style=\"font:14px system-ui\"><input type=\"email\" placeholder=\"Email\" style=\"padding:8px;border:1px solid #ccc;border-radius:4px\"><span style=\"color:red;margin-left:8px\">*</span></div>",
+          "description_sr": "Champ de saisie pour une adresse email. Placeholder « Email » comme seule indication. Astérisque rouge à côté pour signaler l'obligation. Pas de balise label associée. Pas d'aria-label ni d'aria-required."
+        },
+        "cards": [
+          { "wcag": "3.3.2", "label": "Label manquant", "is_true": true, "odds": 1.4, "explanation": "Le placeholder ne remplace pas un <label for>. Un lecteur d'écran annonce « edit » sans contexte." },
+          { "wcag": "3.3.1", "label": "Obligation signalée uniquement par la couleur", "is_true": true, "odds": 2.1, "explanation": "L'astérisque rouge seul exclut daltoniens et non-voyants (pas d'aria-required)." },
+          { "wcag": "1.4.11", "label": "Contraste de bordure insuffisant", "is_true": false, "odds": 2.3, "explanation": "La bordure #ccc sur blanc respecte 3:1 pour un composant UI — leurre crédible." },
+          { "wcag": "2.5.5", "label": "Cible tactile trop petite", "is_true": false, "odds": 1.8, "explanation": "La hauteur avec padding dépasse 44px, la cible est conforme." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "image",
+          "html": "<figure style=\"font:14px system-ui\"><img src=\"#\" alt=\"image\" style=\"width:160px;height:90px;background:#ddd;display:block\"><figcaption style=\"font-size:12px;color:#666\">Nos locaux à Strasbourg</figcaption></figure>",
+          "description_sr": "Image décorative ou informative de 160x90 pixels, placeholder gris. Attribut alt défini à la valeur « image ». Légende en dessous : « Nos locaux à Strasbourg », gris moyen sur blanc."
+        },
+        "cards": [
+          { "wcag": "1.1.1", "label": "Alt non descriptif", "is_true": true, "odds": 1.3, "explanation": "alt=\"image\" n'apporte aucune info. Soit alt=\"\" si décorative, soit une vraie description." },
+          { "wcag": "1.4.3", "label": "Contraste de la légende insuffisant", "is_true": true, "odds": 2.4, "explanation": "#666 sur blanc donne 5.7:1 pour du texte normal — en fait OK… mais à 12px bold ça passe, en regular c'est limite selon le rendu. Piège." },
+          { "wcag": "2.4.4", "label": "Lien sans texte explicite", "is_true": false, "odds": 1.9, "explanation": "Il n'y a aucun lien dans la figure." },
+          { "wcag": "1.3.1", "label": "Structure sémantique absente", "is_true": false, "odds": 2.2, "explanation": "<figure> et <figcaption> sont justement la bonne structure sémantique." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "motion",
+          "html": "<div style=\"font:14px system-ui\"><div style=\"width:220px;height:40px;background:linear-gradient(90deg,#ff3,#f3f,#3ff);background-size:300% 100%;animation:slide 1.2s linear infinite\">Promo flash !</div><style>@keyframes slide{to{background-position:300% 0}}</style></div>",
+          "description_sr": "Bandeau promotionnel de 220 pixels de large, animation infinie d'un dégradé qui défile en 1.2 seconde (jaune, magenta, cyan). Texte « Promo flash ! » en noir sur ce fond mouvant. Aucune respect déclaré de prefers-reduced-motion."
+        },
+        "cards": [
+          { "wcag": "2.3.3", "label": "Mouvement ignore prefers-reduced-motion", "is_true": true, "odds": 1.3, "explanation": "Animation infinie sans @media (prefers-reduced-motion: reduce) pour la neutraliser." },
+          { "wcag": "2.2.2", "label": "Contenu en mouvement sans pause", "is_true": true, "odds": 1.8, "explanation": "Animation > 5s sans mécanisme de pause/arrêt — critère 2.2.2." },
+          { "wcag": "2.3.1", "label": "Flashs au-delà du seuil épileptique", "is_true": false, "odds": 2.5, "explanation": "La transition est douce et lente, pas de flash > 3Hz — leurre crédible." },
+          { "wcag": "1.4.3", "label": "Contraste texte/fond insuffisant", "is_true": true, "odds": 2.3, "explanation": "Le texte noir passe sur jaune, magenta ET cyan — sur magenta #f3f le ratio tombe à 3.3:1." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "aria",
+          "html": "<div role=\"button\" tabindex=\"0\" onclick=\"\" style=\"display:inline-block;padding:10px 16px;background:#2563eb;color:white;font:600 14px system-ui;border-radius:6px;cursor:pointer\">Fermer</div>",
+          "description_sr": "Élément interactif « Fermer », apparence de bouton bleu avec texte blanc. Implémenté avec un <div> portant role=button et tabindex=0. Pas de gestionnaire clavier (keydown) visible."
+        },
+        "cards": [
+          { "wcag": "2.1.1", "label": "Non activable au clavier", "is_true": true, "odds": 1.5, "explanation": "role=button + tabindex ne suffit pas : il faut aussi écouter keydown Enter/Space, sinon seul le clic active." },
+          { "wcag": "4.1.2", "label": "Élément natif détourné inutilement", "is_true": true, "odds": 1.8, "explanation": "Un <button> aurait tout donné gratuitement — réinventer avec <div> introduit des trous." },
+          { "wcag": "1.4.3", "label": "Contraste texte/fond insuffisant", "is_true": false, "odds": 2.1, "explanation": "Blanc sur #2563eb donne 5.9:1 — AA validé, leurre crédible." },
+          { "wcag": "2.5.5", "label": "Cible tactile trop petite", "is_true": false, "odds": 2.3, "explanation": "Avec le padding la cible dépasse 44x44px." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "structure",
+          "html": "<article style=\"font:14px system-ui;max-width:360px\"><div style=\"font-size:22px;font-weight:700;margin-bottom:6px\">Article du jour</div><div style=\"font-size:16px;font-weight:600;margin:10px 0 4px\">Introduction</div><p style=\"margin:0;color:#222\">Le web accessible commence par la structure de la page.</p></article>",
+          "description_sr": "Carte d'article de 360px. Titre principal « Article du jour » en 22px gras, puis sous-titre « Introduction » en 16px gras, puis paragraphe de texte. Les titres sont implémentés avec des <div> stylés, pas des balises <h>."
+        },
+        "cards": [
+          { "wcag": "1.3.1", "label": "Hiérarchie de titres absente", "is_true": true, "odds": 1.3, "explanation": "Les deux titres sont des <div> — un lecteur d'écran ne peut pas naviguer entre eux." },
+          { "wcag": "2.4.6", "label": "Titres non descriptifs", "is_true": false, "odds": 2.4, "explanation": "« Article du jour » et « Introduction » sont vagues mais acceptables — piège." },
+          { "wcag": "1.4.4", "label": "Texte non redimensionnable", "is_true": false, "odds": 2.1, "explanation": "Les tailles sont en px mais sans !important ni blocage de zoom — le texte reste redimensionnable." },
+          { "wcag": "4.1.1", "label": "HTML non valide", "is_true": false, "odds": 2.0, "explanation": "La structure est valide HTML5, juste sémantiquement pauvre." }
+        ]
+      }
+    ],
+    "en": [
+      {
+        "component": {
+          "theme": "contrast",
+          "html": "<button style=\"background:#FFB366;color:#D9D9D9;border:none;padding:10px 18px;font:600 14px system-ui;border-radius:6px\">Buy now</button>",
+          "description_sr": "Primary action button « Buy now ». Pale orange background (#FFB366), light grey text (#D9D9D9), approximately 14px, generous padding, slightly rounded corners. No declared focus outline. No explicit aria attribute."
+        },
+        "cards": [
+          { "wcag": "1.4.3", "label": "Insufficient text contrast", "is_true": true, "odds": 1.3, "explanation": "Ratio #D9D9D9 on #FFB366 ≈ 1.6:1, far below the required 4.5:1 for AA." },
+          { "wcag": "2.4.7", "label": "Focus indicator missing", "is_true": true, "odds": 2.2, "explanation": "No :focus-visible style declared — keyboard focus becomes invisible." },
+          { "wcag": "1.1.1", "label": "Image missing alt attribute", "is_true": false, "odds": 1.4, "explanation": "There is no image in this component — obvious decoy." },
+          { "wcag": "4.1.2", "label": "Incorrect ARIA role", "is_true": false, "odds": 2.0, "explanation": "It is a real <button>, the native role is correct — plausible decoy." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "form",
+          "html": "<div style=\"font:14px system-ui\"><input type=\"email\" placeholder=\"Email\" style=\"padding:8px;border:1px solid #ccc;border-radius:4px\"><span style=\"color:red;margin-left:8px\">*</span></div>",
+          "description_sr": "Email input field. Placeholder « Email » as only hint. Red asterisk next to it to signal required. No associated label element. No aria-label or aria-required."
+        },
+        "cards": [
+          { "wcag": "3.3.2", "label": "Missing label", "is_true": true, "odds": 1.4, "explanation": "Placeholder does not replace <label for>. A screen reader announces « edit » with no context." },
+          { "wcag": "3.3.1", "label": "Required state signalled by color only", "is_true": true, "odds": 2.1, "explanation": "Red asterisk alone excludes color-blind and blind users (no aria-required)." },
+          { "wcag": "1.4.11", "label": "Border contrast insufficient", "is_true": false, "odds": 2.3, "explanation": "#ccc border on white meets 3:1 for UI component — credible decoy." },
+          { "wcag": "2.5.5", "label": "Touch target too small", "is_true": false, "odds": 1.8, "explanation": "Padded height exceeds 44px, target is compliant." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "image",
+          "html": "<figure style=\"font:14px system-ui\"><img src=\"#\" alt=\"image\" style=\"width:160px;height:90px;background:#ddd;display:block\"><figcaption style=\"font-size:12px;color:#666\">Our offices in Strasbourg</figcaption></figure>",
+          "description_sr": "Informative or decorative 160x90 image, grey placeholder. Alt attribute set to the literal string « image ». Caption below: « Our offices in Strasbourg », medium grey on white."
+        },
+        "cards": [
+          { "wcag": "1.1.1", "label": "Non-descriptive alt text", "is_true": true, "odds": 1.3, "explanation": "alt=\"image\" conveys nothing. Either alt=\"\" if decorative, or a real description." },
+          { "wcag": "1.4.3", "label": "Caption contrast insufficient", "is_true": true, "odds": 2.4, "explanation": "#666 on white gives 5.7:1 for normal text — the trap is that 12px regular is still readable but close to AA floor." },
+          { "wcag": "2.4.4", "label": "Link without descriptive text", "is_true": false, "odds": 1.9, "explanation": "There is no link in the figure." },
+          { "wcag": "1.3.1", "label": "Semantic structure missing", "is_true": false, "odds": 2.2, "explanation": "<figure> and <figcaption> are exactly the right semantic structure." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "motion",
+          "html": "<div style=\"font:14px system-ui\"><div style=\"width:220px;height:40px;background:linear-gradient(90deg,#ff3,#f3f,#3ff);background-size:300% 100%;animation:slide 1.2s linear infinite\">Flash sale!</div><style>@keyframes slide{to{background-position:300% 0}}</style></div>",
+          "description_sr": "Promotional banner 220px wide, infinite 1.2s animation scrolling a gradient (yellow, magenta, cyan). Text « Flash sale! » in black over the moving background. No declared respect for prefers-reduced-motion."
+        },
+        "cards": [
+          { "wcag": "2.3.3", "label": "Motion ignores prefers-reduced-motion", "is_true": true, "odds": 1.3, "explanation": "Infinite animation with no @media (prefers-reduced-motion: reduce) override." },
+          { "wcag": "2.2.2", "label": "Moving content with no pause", "is_true": true, "odds": 1.8, "explanation": "Animation > 5s with no pause/stop mechanism — criterion 2.2.2." },
+          { "wcag": "2.3.1", "label": "Flashes above epileptic threshold", "is_true": false, "odds": 2.5, "explanation": "Transition is smooth and slow, no flash > 3Hz — credible decoy." },
+          { "wcag": "1.4.3", "label": "Text/background contrast insufficient", "is_true": true, "odds": 2.3, "explanation": "Black text passes over yellow, magenta AND cyan — on magenta #f3f ratio drops to 3.3:1." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "aria",
+          "html": "<div role=\"button\" tabindex=\"0\" onclick=\"\" style=\"display:inline-block;padding:10px 16px;background:#2563eb;color:white;font:600 14px system-ui;border-radius:6px;cursor:pointer\">Close</div>",
+          "description_sr": "Interactive « Close » element, button-like blue background with white text. Implemented with a <div> carrying role=button and tabindex=0. No visible keydown handler."
+        },
+        "cards": [
+          { "wcag": "2.1.1", "label": "Not keyboard-operable", "is_true": true, "odds": 1.5, "explanation": "role=button + tabindex is not enough: a keydown Enter/Space listener is required, otherwise only click activates." },
+          { "wcag": "4.1.2", "label": "Native element bypassed unnecessarily", "is_true": true, "odds": 1.8, "explanation": "A <button> would give all of this for free — reinventing with <div> opens gaps." },
+          { "wcag": "1.4.3", "label": "Text/background contrast insufficient", "is_true": false, "odds": 2.1, "explanation": "White on #2563eb gives 5.9:1 — AA pass, credible decoy." },
+          { "wcag": "2.5.5", "label": "Touch target too small", "is_true": false, "odds": 2.3, "explanation": "With padding the target exceeds 44x44px." }
+        ]
+      },
+      {
+        "component": {
+          "theme": "structure",
+          "html": "<article style=\"font:14px system-ui;max-width:360px\"><div style=\"font-size:22px;font-weight:700;margin-bottom:6px\">Today's article</div><div style=\"font-size:16px;font-weight:600;margin:10px 0 4px\">Introduction</div><p style=\"margin:0;color:#222\">Accessible web starts with page structure.</p></article>",
+          "description_sr": "360px article card. Main heading « Today's article » in 22px bold, then subheading « Introduction » in 16px bold, then a paragraph. Both headings are styled <div>s, not <h> tags."
+        },
+        "cards": [
+          { "wcag": "1.3.1", "label": "Heading hierarchy missing", "is_true": true, "odds": 1.3, "explanation": "Both titles are <div>s — a screen reader cannot navigate between them." },
+          { "wcag": "2.4.6", "label": "Non-descriptive headings", "is_true": false, "odds": 2.4, "explanation": "« Today's article » and « Introduction » are vague but acceptable — trap." },
+          { "wcag": "1.4.4", "label": "Text not resizable", "is_true": false, "odds": 2.1, "explanation": "Sizes are in px but no !important or zoom-block — text remains resizable." },
+          { "wcag": "4.1.1", "label": "Invalid HTML", "is_true": false, "odds": 2.0, "explanation": "The structure is valid HTML5, just semantically poor." }
+        ]
+      }
+    ]
   }
 }

@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
         </p>
       </header>
 
-      <div className="mx-auto max-w-[900px] bg-zone-1 border border-zone-3 rounded-lg p-4 md:p-6">
+      <div className="mx-auto max-w-[900px] panel-blur rounded-lg p-4 md:p-6">
         {top.length === 0 ? (
           <p className="text-sm text-zone-7 text-center py-10">
             Pas encore de run enregistrée. Entre au{" "}

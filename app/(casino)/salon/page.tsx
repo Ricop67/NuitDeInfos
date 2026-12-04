@@ -5,6 +5,7 @@ export default function SalonPage() {
   return (
     <section
       id="main"
+      data-table="salon"
       aria-labelledby="salon-heading"
       className="relative isolate min-h-[100svh] w-full px-4 py-10"
     >

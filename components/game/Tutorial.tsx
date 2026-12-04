@@ -109,7 +109,7 @@ export function Tutorial({ open, onClose }: { open: boolean; onClose: () => void
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-zone-1 border border-zone-4 rounded-lg p-6 md:p-8 max-w-[600px] w-full grid gap-5 shadow-2xl">
+      <div className="panel-blur-strong rounded-lg p-6 md:p-8 max-w-[600px] w-full grid gap-5 shadow-2xl">
         <div className="flex items-center justify-between gap-3">
           <p className="legend text-[11px] text-zone-7">
             COMMENT JOUER · {idx + 1}/{PANELS.length}

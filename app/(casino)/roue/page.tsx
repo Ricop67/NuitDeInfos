@@ -1,16 +1,14 @@
 // Roue — real table backed by /api/ai/roue.
 import { Wheel } from "@/components/casino/Wheel";
-import { ZoneRamp } from "@/components/world/ZoneRamp";
 
 export default function RouePage() {
   return (
     <section
       id="main"
+      data-table="roue"
       aria-labelledby="roue-heading"
       className="relative isolate min-h-[100svh] w-full overflow-hidden px-4 py-14"
     >
-      <ZoneRamp orientation="h" />
-
       <header className="relative z-10 mx-auto max-w-[1024px] grid gap-3 mb-10 text-zone-10">
         <p className="legend text-xs">T·01 · ROUE D'ORIENTATION · ZONE III</p>
         <h1

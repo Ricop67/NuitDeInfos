@@ -164,6 +164,11 @@ export function Wheel() {
               ))}
               {spans.map((span, i) => {
                 const [tx, ty] = polar(130, span.center);
+                // Keep numerals upright: rotate radially, then flip 180° when
+                // the slice is on the lower half so the glyph never reads upside-down.
+                const base = span.center;
+                const flipped = base > 90 && base < 270;
+                const label = base + (flipped ? 180 : 0);
                 return (
                   <text
                     key={i}
@@ -174,7 +179,7 @@ export function Wheel() {
                     className="legend"
                     fontSize={10}
                     fill={i % 2 === 0 ? "var(--zone-10)" : "var(--zone-0)"}
-                    transform={`rotate(${span.center} ${tx} ${ty})`}
+                    transform={`rotate(${label} ${tx} ${ty})`}
                   >
                     {String(i + 1).padStart(2, "0")}
                   </text>
