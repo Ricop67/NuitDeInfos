@@ -11,6 +11,7 @@ import { MagentaChip } from "@/components/world/MagentaChip";
 import { useWallet } from "@/lib/casino/wallet";
 import { useI18n } from "@/lib/i18n";
 import { AISourceBadge } from "@/components/a11y/AISourceBadge";
+import { useStats, topicFromWCAG } from "@/lib/casino/stats";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "loading" | "betting" | "revealed";
@@ -22,6 +23,8 @@ export function BluffTable() {
   const earn = useWallet((s) => s.earn);
   const spend = useWallet((s) => s.spend);
   const balance = useWallet((s) => s.balance);
+  const recordError = useStats((s) => s.recordError);
+  const recordSeen = useStats((s) => s.recordSeen);
 
   // Seed with the fallback so the table is immediately playable even when the
   // IA call hangs. When the API answers, we swap in the real claims.
@@ -70,6 +73,11 @@ export function BluffTable() {
     setBet(b);
     setPhase("revealed");
     const correct = b === claim.truth;
+    const topic = topicFromWCAG(claim.source);
+    if (topic) {
+      recordSeen(topic);
+      if (!correct) recordError(topic);
+    }
     if (correct) earn(stake * 2, `BLUFF · bon pari`);
   };
 

@@ -16,6 +16,7 @@ import {
 } from "@/data/characters";
 import { useAudioToggle, useSpeech } from "@/lib/casino/useSpeech";
 import { AISourceBadge } from "@/components/a11y/AISourceBadge";
+import { useStats, topicFromWCAG } from "@/lib/casino/stats";
 
 type Phase = "stake" | "reveal" | "picking" | "resolved";
 
@@ -124,6 +125,9 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
     });
   }, []);
 
+  const recordError = useStats.getState().recordError;
+  const recordSeen = useStats.getState().recordSeen;
+
   const resolve = useCallback(() => {
     if (!round || picked.size === 0) return;
     const chosen: AuditCard[] = Array.from(picked).map((i) => round.cards[i]);
@@ -131,6 +135,13 @@ export function AuditFlashTable({ seed }: { seed?: string }) {
     const streakMultiplier = streak >= 3 ? 1.5 : 1;
     let payout = 0;
     let won = false;
+    // Record every card the learner saw + every wrong pick as a weakness.
+    chosen.forEach((c) => {
+      const topic = topicFromWCAG(c.wcag);
+      if (!topic) return;
+      recordSeen(topic);
+      if (!c.is_true) recordError(topic);
+    });
     if (allTrue) {
       const product = chosen.reduce((acc, c) => acc * c.odds, 1);
       payout = Math.round(stake * product * streakMultiplier);

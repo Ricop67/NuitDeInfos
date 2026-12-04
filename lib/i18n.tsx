@@ -31,16 +31,19 @@ function resolve(dict: Dict, path: string): string {
   return typeof cur === "string" ? cur : path;
 }
 
-function readStoredLocale(): Locale {
-  if (typeof window === "undefined") return "fr";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  return stored === "en" ? "en" : "fr";
-}
-
 export function I18nProvider({ children }: { children: ReactNode }) {
-  // Lazy initialiser → no useEffect-triggered re-render on mount, which also
-  // fixes the react-hooks/set-state-in-effect lint error.
-  const [locale, setLocaleState] = useState<Locale>(readStoredLocale);
+  // Always start with "fr" to match SSR render. After mount we sync with the
+  // stored preference; this triggers one re-render but avoids a hydration
+  // mismatch when the browser has "en" in localStorage.
+  const [locale, setLocaleState] = useState<Locale>("fr");
+
+  useEffect(() => {
+    const stored = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
+    if (stored === "en" || stored === "fr") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing with external store (localStorage)
+      setLocaleState(stored);
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof document !== "undefined") document.documentElement.lang = locale;

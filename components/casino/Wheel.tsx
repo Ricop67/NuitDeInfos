@@ -1,11 +1,11 @@
 "use client";
 
-// The Wheel of Orientation. Weighted slices from the IA, dial face is zone
-// wedges (not colors), pointer picks a slice. The slice with highest weight
-// is the IA's recommended topic for the user — rotating "picks" it or offers
-// a less-expected one. Odds are displayed as a sidebar table so the maths is
-// legible before the spin.
-import { useCallback, useEffect, useRef, useState } from "react";
+// Roue de visite. Weighted slices from the IA, where the weights are pondered
+// by the player's real mistakes (tracked in lib/casino/stats). After a spin,
+// the winner is not just "a label" — it becomes a concrete défi that sends
+// the player to the right table with the topic pre-filtered.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { wheelFallback, type WheelSlice } from "@/lib/ai/fallback";
 import { weightedSample } from "@/lib/casino/probas";
 import { Sheet } from "@/components/world/Sheet";
@@ -13,13 +13,13 @@ import { MagentaChip } from "@/components/world/MagentaChip";
 import { useI18n } from "@/lib/i18n";
 import { useWallet } from "@/lib/casino/wallet";
 import { AISourceBadge } from "@/components/a11y/AISourceBadge";
+import { useStats, statsPayload, TOPIC_LABEL, ALL_TOPICS, type Topic } from "@/lib/casino/stats";
 import { cn } from "@/lib/utils";
 
-type Phase = "idle" | "loading" | "ready" | "spinning" | "revealed";
+type Phase = "ready" | "spinning" | "revealed";
 
 const zoneFill = (i: number, highlighted: boolean) => {
   if (highlighted) return "var(--accent-magenta)";
-  // Rotate through Zone II..Zone IX for legibility (never the extremes which read as blank).
   const zones = ["var(--zone-2)", "var(--zone-3)", "var(--zone-5)", "var(--zone-7)", "var(--zone-8)", "var(--zone-9)"];
   return zones[i % zones.length];
 };
@@ -36,50 +36,96 @@ function wedgePath(startAngle: number, endAngle: number, r: number) {
   return `M 200 200 L ${sx} ${sy} A ${r} ${r} 0 ${large} 1 ${ex} ${ey} Z`;
 }
 
+// Map an arbitrary slice label (coming from the IA, in any language) to a
+// canonical topic key, so we can find the right défi target table.
+function labelToTopic(label: string): Topic | null {
+  const s = label.toLowerCase();
+  if (s.includes("contrast")) return "contrast";
+  if (s.includes("clavier") || s.includes("keyboard")) return "keyboard";
+  if (s.includes("alt")) return "alt";
+  if (s.includes("titre") || s.includes("heading")) return "headings";
+  if (s.includes("label") || s.includes("formul") || s.includes("form")) return "forms";
+  if (s.includes("motion") || s.includes("mouvement") || s.includes("reduced")) return "motion";
+  return null;
+}
+
+// Short wedge label — 1–2 words, upper-case, that fits inside a slice.
+function shortLabel(label: string, locale: "fr" | "en"): string {
+  const t = labelToTopic(label);
+  if (!t) return label.slice(0, 8).toUpperCase();
+  const dict = {
+    contrast: { fr: "CONTRASTE", en: "CONTRAST" },
+    keyboard: { fr: "CLAVIER", en: "KEYBOARD" },
+    alt: { fr: "ALT", en: "ALT" },
+    headings: { fr: "TITRES", en: "HEADINGS" },
+    forms: { fr: "FORMUL.", en: "FORMS" },
+    motion: { fr: "MOUVMT", en: "MOTION" },
+  } as const;
+  return dict[t][locale];
+}
+
+// For each topic we know, what's the best next table to practice it?
+const DEFI_TARGET: Record<Topic, { href: string; fr: string; en: string }> = {
+  contrast: { href: "/bluff", fr: "Testez-vous au Bluff sur les contrastes", en: "Test yourself on contrast at the Bluff table" },
+  keyboard: { href: "/cartes?mode=flash", fr: "Audit Flash — repérez les pièges clavier", en: "Audit Flash — spot the keyboard traps" },
+  alt: { href: "/cartes", fr: "Révisez les cartes « Alt des images »", en: "Review the « image alt » cards" },
+  headings: { href: "/cartes", fr: "Révisez les cartes « Hiérarchie des titres »", en: "Review the « Headings » cards" },
+  forms: { href: "/bluff", fr: "Testez-vous au Bluff sur les labels de formulaire", en: "Test yourself on form labels at the Bluff table" },
+  motion: { href: "/cartes", fr: "Révisez les cartes « Reduced motion »", en: "Review the « Reduced motion » cards" },
+};
+
 type Profile = { level?: "beginner" | "intermediate"; role?: string; known?: string[] };
 
 export function Wheel({ profile }: { profile?: Profile } = {}) {
   const { locale, t } = useI18n();
   const earn = useWallet((s) => s.earn);
-  // Start with the local fallback so the wheel is immediately usable, even
-  // if the API call is slow or fails. The badge communicates the source
-  // transparently.
+  const errors = useStats((s) => s.errors);
+  const seen = useStats((s) => s.seen);
+
   const [slices, setSlices] = useState<WheelSlice[]>(() => wheelFallback(locale));
   const [source, setSource] = useState<"ai" | "fallback" | null>(null);
   const [phase, setPhase] = useState<Phase>("ready");
   const [rotation, setRotation] = useState(0);
   const [winner, setWinner] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const liveRef = useRef<HTMLParagraphElement | null>(null);
   const wheelRef = useRef<SVGSVGElement | null>(null);
 
+  // Build the profile payload from real stats. This is the honest version of
+  // "sur la base de votre profil": the IA sees what the player got wrong
+  // and what they never touched.
+  const stats = useMemo(() => statsPayload({ errors, seen }), [errors, seen]);
+  const totalErrors = ALL_TOPICS.reduce((n, topic) => n + errors[topic], 0);
+
   const load = useCallback(async () => {
-    setError(null);
-    // Keep the already-rendered fallback on screen while the IA call runs.
     try {
       const res = await fetch("/api/ai/roue", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ locale, profile: profile ?? { level: "beginner" } }),
+        body: JSON.stringify({
+          locale,
+          profile: {
+            level: profile?.level ?? "beginner",
+            role: profile?.role,
+            known: profile?.known,
+            weak: stats.weak,
+            neglected: stats.neglected,
+          },
+        }),
         signal: AbortSignal.timeout(8000),
       });
       const data: { slices: WheelSlice[]; source: "ai" | "fallback" } = await res.json();
       if (data.slices?.length) setSlices(data.slices);
       setSource(data.source);
-      setWinner(null);
-      setRotation(0);
     } catch {
-      // Silent: the fallback is already on screen; mark the source.
       setSource("fallback");
     }
-  }, [locale, profile]);
+  }, [locale, profile, stats]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const totalWeight = slices.reduce((s, sl) => s + sl.weight, 0);
-  // Precompute each slice's angular span.
   const spans: { start: number; end: number; center: number }[] = [];
   let acc = 0;
   for (const s of slices) {
@@ -94,21 +140,16 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
     const pick = weightedSample(slices);
     const pickIdx = slices.indexOf(pick);
     const targetCenter = spans[pickIdx].center;
-    // Spin at least 4 full turns, land with the pointer at top on the winner.
-    // Pointer is at angle 0 (top). Rotating the wheel by -targetCenter aligns
-    // the winner's center under the pointer. Add 4 * 360 for the spin motion.
     const final = 4 * 360 + (360 - targetCenter);
     setPhase("spinning");
     setWinner(pickIdx);
     setRotation(final);
-    // After the CSS transition, flip to revealed.
     window.setTimeout(() => {
       setPhase("revealed");
       earn(1, `ROUE · ${pick.label}`);
     }, 2400);
   };
 
-  // Keyboard: Space/Enter on the wheel region to spin.
   useEffect(() => {
     const el = wheelRef.current;
     if (!el) return;
@@ -124,6 +165,8 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
   });
 
   const winnerSlice = winner !== null ? slices[winner] : null;
+  const winnerTopic = winnerSlice ? labelToTopic(winnerSlice.label) : null;
+  const defi = winnerTopic ? DEFI_TARGET[winnerTopic] : null;
 
   return (
     <div className="relative z-10 mx-auto max-w-[1024px] grid lg:grid-cols-[1fr_1fr] gap-10 items-start">
@@ -134,13 +177,23 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
           <AISourceBadge source={source} loading={source === null} />
         </div>
 
+        <p className="font-mono text-[11px]" style={{ color: "var(--txt-muted)" }}>
+          {totalErrors === 0
+            ? locale === "en"
+              ? "No play history yet — weights are generic. Play a Bluff or Audit round and come back."
+              : "Aucun historique encore — les cotes sont génériques. Jouez un Bluff ou un Audit Flash et revenez."
+            : locale === "en"
+              ? `${totalErrors} mistake${totalErrors > 1 ? "s" : ""} recorded — the AI is weighting against your weak spots.`
+              : `${totalErrors} erreur${totalErrors > 1 ? "s" : ""} au compteur — l'IA pondère selon vos points faibles.`}
+        </p>
+
         <div className="relative">
           <svg
             ref={wheelRef}
             viewBox="0 0 400 400"
             role="button"
             tabIndex={0}
-            aria-label="Roue d'orientation — appuyez sur Espace ou Entrée pour lancer"
+            aria-label={locale === "en" ? "Visit wheel — press Space or Enter to spin" : "Roue de visite — appuyez sur Espace ou Entrée pour lancer"}
             aria-describedby="wheel-label"
             onClick={spin}
             className="w-full h-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 cursor-pointer"
@@ -165,11 +218,9 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
               ))}
               {spans.map((span, i) => {
                 const [tx, ty] = polar(130, span.center);
-                // Keep numerals upright: rotate radially, then flip 180° when
-                // the slice is on the lower half so the glyph never reads upside-down.
                 const base = span.center;
                 const flipped = base > 90 && base < 270;
-                const label = base + (flipped ? 180 : 0);
+                const rot = base + (flipped ? 180 : 0);
                 return (
                   <text
                     key={i}
@@ -178,16 +229,16 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
                     textAnchor="middle"
                     dominantBaseline="middle"
                     className="legend"
-                    fontSize={10}
+                    fontSize={11}
+                    fontWeight={600}
                     fill={i % 2 === 0 ? "var(--zone-10)" : "var(--zone-0)"}
-                    transform={`rotate(${label} ${tx} ${ty})`}
+                    transform={`rotate(${rot} ${tx} ${ty})`}
                   >
-                    {String(i + 1).padStart(2, "0")}
+                    {shortLabel(slices[i]?.label ?? "", locale as "fr" | "en")}
                   </text>
                 );
               })}
             </g>
-            {/* Pointer at top, fixed. */}
             <polygon
               points="200,6 188,32 212,32"
               fill="var(--accent-magenta)"
@@ -202,16 +253,21 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
             ref={liveRef}
             role="status"
             aria-live="polite"
-            className="mt-4 font-mono text-[12px] text-zone-9 min-h-[1.5em]"
+            className="mt-4 font-mono text-[12px] min-h-[1.5em]"
+            style={{ color: "var(--txt-muted)" }}
           >
-            {phase === "ready" && "La roue est prête. Espace ou Entrée pour lancer."}
+            {phase === "ready" && (locale === "en" ? "Wheel ready. Space or Enter to spin." : "La roue est prête. Espace ou Entrée pour lancer.")}
             {phase === "spinning" && t("wheel.spinning")}
-            {phase === "revealed" && winnerSlice && `Résultat : ${winnerSlice.label}. +1 jeton.`}
+            {phase === "revealed" && winnerSlice && (locale === "en"
+              ? `Result: ${winnerSlice.label}. +1 token.`
+              : `Résultat : ${winnerSlice.label}. +1 jeton.`)}
           </p>
 
           <div className="pt-2">
             <MagentaChip onClick={spin}>
-              {phase === "revealed" ? "Relancer" : t("wheel.spin")}
+              {phase === "revealed"
+                ? (locale === "en" ? "Spin again" : "Relancer")
+                : t("wheel.spin")}
             </MagentaChip>
           </div>
         </div>
@@ -220,21 +276,23 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
       {/* Odds table + rationale */}
       <section aria-labelledby="odds-label" className="grid gap-5">
         <p id="odds-label" className="legend text-xs text-zone-10">
-          COTES AFFICHÉES · PAR L'IA
+          {locale === "en" ? "ODDS · WEIGHTED BY THE AI" : "COTES · PONDÉRÉES PAR L'IA"}
         </p>
 
-        <Sheet angle={-2} tone="bright" as="article" aria-label="Cotes calculées par l'IA">
+        <Sheet angle={-2} tone="bright" as="article" aria-label={locale === "en" ? "AI-computed odds" : "Cotes calculées par l'IA"}>
           <div className="grid gap-1">
             <div
               role="row"
               className="grid grid-cols-[1fr_4.5rem] gap-3 pb-2 border-b border-zone-2/40 legend text-[10px] text-zone-3"
             >
-              <span role="columnheader">TOPIC</span>
-              <span role="columnheader" className="text-right">COTE</span>
+              <span role="columnheader">{locale === "en" ? "TOPIC" : "SUJET"}</span>
+              <span role="columnheader" className="text-right">{locale === "en" ? "ODDS" : "COTE"}</span>
             </div>
             {slices.map((s, i) => {
               const isWinner = winner === i && phase === "revealed";
               const pct = ((s.weight / totalWeight) * 100).toFixed(0);
+              const topic = labelToTopic(s.label);
+              const err = topic ? errors[topic] : 0;
               return (
                 <div
                   key={s.label + i}
@@ -246,7 +304,18 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
                   )}
                 >
                   <div className="grid gap-1">
-                    <span className="text-sm leading-snug text-zone-0">{s.label}</span>
+                    <span className="text-sm leading-snug text-zone-0">
+                      {s.label}
+                      {err > 0 && (
+                        <span
+                          className="ml-2 font-mono text-[10px] uppercase"
+                          style={{ color: "var(--accent-magenta)" }}
+                          title={locale === "en" ? "Mistakes recorded on this topic" : "Erreurs enregistrées sur ce sujet"}
+                        >
+                          {err} {locale === "en" ? "err." : "err."}
+                        </span>
+                      )}
+                    </span>
                     <span className="font-mono text-[11px] leading-snug text-zone-3">{s.rationale}</span>
                   </div>
                   <code
@@ -263,13 +332,46 @@ export function Wheel({ profile }: { profile?: Profile } = {}) {
             })}
           </div>
         </Sheet>
-      </section>
 
-      {error && (
-        <p role="alert" className="font-mono text-xs text-[color:var(--accent-magenta)]">
-          {error}
-        </p>
-      )}
+        {/* Défi after reveal */}
+        {phase === "revealed" && winnerSlice && (
+          <aside
+            aria-labelledby="defi-label"
+            role="region"
+            className="panel-blur rounded-lg p-5 grid gap-3"
+            style={{ borderColor: "var(--pink)", borderWidth: 2 }}
+          >
+            <p id="defi-label" className="legend text-xs" style={{ color: "var(--pink)" }}>
+              {locale === "en" ? "CHALLENGE UNLOCKED" : "DÉFI DÉBLOQUÉ"}
+            </p>
+            <p className="text-sm text-zone-10 leading-snug">
+              {locale === "en"
+                ? `The wheel picked `
+                : `La roue a tiré `}
+              <strong style={{ color: "var(--pink)" }}>{winnerSlice.label}</strong>.{" "}
+              {winnerSlice.rationale}
+            </p>
+            {defi ? (
+              <div className="flex flex-wrap gap-3">
+                <Link href={defi.href} className="chip-pink">
+                  {locale === "en" ? defi.en : defi.fr} <span aria-hidden>→</span>
+                </Link>
+                <Link
+                  href="/musee"
+                  className="font-mono text-[12px] uppercase tracking-wider self-center"
+                  style={{ color: "var(--txt-muted)" }}
+                >
+                  {locale === "en" ? "or back to the museum" : "ou retour au musée"} <span aria-hidden>↗</span>
+                </Link>
+              </div>
+            ) : (
+              <Link href="/salon" className="chip-pink">
+                {locale === "en" ? "Back to the Salon" : "Retour au Salon"} <span aria-hidden>→</span>
+              </Link>
+            )}
+          </aside>
+        )}
+      </section>
     </div>
   );
 }
